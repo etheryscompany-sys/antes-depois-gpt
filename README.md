@@ -1,6 +1,6 @@
 # Antes e Depois para ChatGPT
 
-Versão 33.2.0 da skill para montar vídeos verticais em nove estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 33.3.0 da skill para montar vídeos verticais em nove estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 

@@ -1,4 +1,4 @@
-"""Estilo "contorno" (~13–18 s): frase em caixa escura no alto ("Você não precisa de muito...") sobre o
+"""Estilo "contorno" (tempo por área e ângulo): frase em caixa escura no alto ("Você não precisa de muito...") sobre o
 antes, as áreas tratadas se desenhando uma a uma em branco tracejado e ficando na tela → corte seco na
 batida para o depois com a resposta ("Você só precisa de ✨mim✨") → os outros ângulos, antes e depois,
 em cortes secos sem texto. Só o @ da clínica no fim, se configurado.
@@ -167,17 +167,17 @@ def montar(estado, a, cfg):
             seg.append({"tipo": "foto", "angulo": ang, "estado": est, "ini": r2(ini), "fim": r2(fim),
                         "camera": {"de": ident, "para": ident, "curva": "linear"}})
 
-    # 1) antes com as linhas entrando uma a uma (0,45 s cada) e ficando
-    t = 0.3
+    # 1) antes com as linhas entrando uma a uma (0,8 s cada) e ficando
+    t = 0.8
     for ar in areas:
         itens = linhas_area(ar, PA, lado, fx, u, frontal)
         if ar in ("olheira", "mandibula") and "terco_medio" in areas:  # a ponta de fora não encosta no triângulo do malar
             for it, ld in zip(itens, (lado, "L" if lado == "R" else "R")):
                 it["pontos"] = longe_do(it["pontos"], alvo.malar(PA, ld, u), 0.2 * u)
-        marcas.append({"ini": r2(t), "itens": itens, "area": ar, "crescer": 0.45})
-        t = apos(t + 0.45, t + 0.95, t + 0.6)
-    ultima = marcas[-1]["ini"] + 0.45
-    corte = apos(ultima + 1.3, ultima + 2.0, ultima + 1.5)
+        marcas.append({"ini": r2(t), "itens": itens, "area": ar, "crescer": 0.8})
+        t = apos(t + 1.1, t + 1.55, t + 1.1)
+    ultima = marcas[-1]["ini"] + marcas[-1]["crescer"]
+    corte = apos(ultima + 2.5, ultima + 3.1, ultima + 2.5)
     for m in marcas:
         m["fim"] = r2(corte)
     # o antes de vídeo fica parado no quadro do rosto (as linhas precisam do rosto quieto)
@@ -185,29 +185,28 @@ def montar(estado, a, cfg):
                 "camera": {"de": ident, "para": ident, "curva": "linear"}})
 
     # 2) corte seco para o depois com a resposta
-    fim_dep = apos(corte + 3.3, corte + 4.2, corte + 3.8)
+    fim_dep = apos(corte + 5.0, corte + 5.6, corte + 5.0)
     trecho(A, "depois", corte, fim_dep)
     t = fim_dep
 
     # 3) os outros ângulos: antes e depois em cortes secos na batida, sem texto
     for ang in angs[1:3]:
-        f_ant = apos(t + 1.7, t + 2.3, t + 1.9)
+        f_ant = apos(t + 2.5, t + 3.1, t + 2.5)
         trecho(ang, "antes", t, f_ant)
-        f_dep = apos(f_ant + 2.0, f_ant + 2.6, f_ant + 2.2)
+        f_dep = apos(f_ant + 3.0, f_ant + 3.6, f_ant + 3.0)
         trecho(ang, "depois", f_ant, f_dep)
         t = f_dep
     fim = t
 
-    # O corte antes/depois acontece durante a pausa na aproximação máxima.
+    # Mantenha o mesmo enquadramento nas duas imagens do par.
     for ang in angs[:3]:
         aberto, fechado = cameras_par(estado["angulos"][ang], ang, ang == A,
                                        marcas if ang == A else [])
+        fixo = [(a + b) / 2 for a, b in zip(aberto, fechado)]
         for trecho_par in seg:
             if trecho_par["angulo"] != ang:
                 continue
-            antes = trecho_par["estado"] == "antes"
-            de, para = (aberto, fechado) if antes else (fechado, aberto)
-            trecho_par["camera"] = {"de": de, "para": para, "curva": "aproxima" if antes else "recua"}
+            trecho_par["camera"] = {"de": fixo, "para": fixo, "curva": "linear"}
 
     gancho = (a.gancho or GANCHO_PADRAO).strip()
     resposta = (a.resposta or RESPOSTA_PADRAO).strip()

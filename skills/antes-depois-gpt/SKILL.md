@@ -2,7 +2,7 @@
 name: antes-depois-gpt
 description: Crie ou revise um vídeo vertical de antes e depois de harmonização facial para Reels ou TikTok com fotos ou clipes fornecidos pela pessoa. Use também para escolher entre os nove estilos, verificar o ambiente ou ajustar marcações, doses, música e frases de um comparativo.
 metadata:
-  version: "33.2.0"
+  version: "33.3.0"
 ---
 
 # Antes e Depois
@@ -43,7 +43,7 @@ Distinguir duas sessões é diferente de saber qual ocorreu primeiro. Sorriso, i
 Para quem quer escolher, mostre [exemplos](https://biblioteca-antes-depois.vercel.app) e quatro grupos. Apresente os detalhes só do grupo escolhido. Se pedirem uma recomendação, use Cortina para fotos sem áreas e Contorno quando houver áreas.
 
 1. Só fotos → [Cortina](references/estilo-cortina.md), deslize e comparação, cerca de 12 s. Pule áreas e doses.
-2. Marcações → [Rápido](references/estilo-rapido.md), na batida, 10 s, ou [Contorno](references/estilo-contorno.md), linhas e frase, 15 s.
+2. Marcações → [Rápido](references/estilo-rapido.md), na batida, 10 s, ou [Contorno](references/estilo-contorno.md), linhas e frase, duração por área e ângulo.
 3. Doses → [Ritmo](references/estilo-ritmo.md), números na batida, cerca de 8 s no modelo curto ou 12 a 16 s em galeria, até 6 regiões, peça uma faixa. [Doses](references/estilo-doses.md), valores sobre o rosto, 25 s, até 6 regiões. [Mapa](references/estilo-mapa.md), uma região por vez, 30 s, sem limite.
 4. Frases → [Foco](references/estilo-foco.md), destaque por área, 20 s. [Cartão](references/estilo-cartao.md), chamada para agendar, 30 s, até 5 regiões ou 3 com um ângulo. [Anotações](references/estilo-anotacoes.md), problema e solução, 35 s, até 5 regiões.
 
@@ -68,6 +68,12 @@ Cada linha abaixo é uma etapa separada a ser executada com python scripts/ad.py
 3. Use o comando plano do estilo, por exemplo plano CASO --estilo contorno --areas olheira,queixo --final "@perfil". Substitua os exemplos pelos dados reais. Use --final nenhum sem assinatura e --duracao 40 se foram pedidos 40 segundos.
 4. Preserve a tipografia original de scripts/comum.py, incluindo a família, o peso e o tamanho de cada função. Use Quicksand como padrão, Open Sans para o texto e os campos de Ritmo e os valores de Doses, e EB Garamond nas frases de Foco e Cortina. Execute previa CASO. Inspecione a folha, confira ordem, textos, unidades, margens, olhos, boca, nariz, queixo e áreas cobertas pelos controles do aplicativo. Corrija seguindo [ajustes](references/ajustes.md). Se houver afirmações clínicas sem respaldo, substitua por texto descritivo antes de renderizar. Não peça aprovação de rotina.
 5. Execute video CASO. Se aparecer CONTINUA, repita a mesma etapa enquanto houver progresso. Se travar, use diagnostico e explique o bloqueio real. Confira a folha de quadros e verifique se o MP4 gerado abre, tem duração positiva e proporção vertical.
+
+## Tempo e revisão do MP4
+
+Em todos os estilos, execute os scripts deste pacote. Use o tempo do plano de cada estilo e a taxa de 30 quadros por segundo. Não improvise outra animação, acelere o vídeo ou corte a exibição do resultado para economizar processamento. Use teste apenas se pedirem uma amostra. Para uma entrega completa, use video. Se faltar tempo de execução, retome as partes. Compare a duração real do MP4 com eventos.fim do plano, com tolerância de um quadro. Se não bater, corrija antes da entrega. Se não puder executar o modo completo, explique a limitação.
+
+No Contorno, comece em 0,8 s, desenhe cada região por 0,8 s e deixe pelo menos 0,3 s entre traços. Câmera fixa. Segure o conjunto final por 2,5 s e o primeiro depois por 5 s. Os demais pares duram 2,5 s no antes e 3 s no depois. O tempo cresce com o número de regiões. Não aplique esses tempos ao Ritmo ou ao Rápido.
 
 ## Entrega
 

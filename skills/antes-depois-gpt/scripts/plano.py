@@ -428,7 +428,11 @@ def linha_do_tempo(n_anot, angulos, estado, curta=False, teste=False):
 def salvar(plano, a, estado, trab):
     if a.duracao and plano.get("estilo") != "ritmo":  # o tamanho que a pessoa pediu (o ritmo já monta nele)
         import duracao
-        duracao.ajustar(plano, duracao.segundos(a.duracao), estado)
+        alvo = duracao.segundos(a.duracao)
+        if plano.get("estilo") == "contorno" and alvo < plano["eventos"]["fim"]:
+            plano["avisos"].append("Mantive a duração mínima do Contorno para ler as marcações e ver o resultado. Para encurtar, escolha menos ângulos ou regiões.")
+        else:
+            duracao.ajustar(plano, alvo, estado)
     from sincronia import sincronizar
     sincronizar(plano, estado.get("musica"))
     gravar_json(trab / "plano.json", plano)

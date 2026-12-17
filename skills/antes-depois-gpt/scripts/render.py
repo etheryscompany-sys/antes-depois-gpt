@@ -1297,6 +1297,15 @@ def video(trab, caso, estado, plano, teste=False, limite=0):
     cmd += ["-t", f"{n / FPS:.3f}", "-c:v", "copy", "-movflags", "+faststart", str(dest)]
     if subprocess.run(cmd).returncode != 0:
         sys.exit("FFmpeg falhou ao juntar o vídeo.")
+    leitor = cv2.VideoCapture(str(dest))
+    try:
+        taxa = leitor.get(cv2.CAP_PROP_FPS)
+        quadros = int(leitor.get(cv2.CAP_PROP_FRAME_COUNT))
+        if leitor.isOpened() and taxa > 0 and quadros > 0:
+            if abs(quadros / taxa - fim) > 1 / FPS + .001:
+                sys.exit(f"Duração incorreta. Esperado {fim:.2f} s, obtido {quadros/taxa:.2f} s. Revise a montagem.")
+    finally:
+        leitor.release()
     limpar(pasta)
     folha = dest.with_name(dest.stem + "_folha.jpg")
     subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", str(dest), "-vf", f"fps=2,scale=180:-1,tile=8x{max(1, -(-int(fim * 2) // 8))}",
