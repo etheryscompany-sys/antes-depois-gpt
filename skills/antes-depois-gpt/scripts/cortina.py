@@ -1,0 +1,240 @@
+"""Estilo "cortina" (~12 s): o antes e o depois lado a lado numa tira, e a tela corre por cima dela.
+O antes ocupa a tela com o depois aparecendo numa beirada à direita e a primeira frase ("Meu dom é pegar
+um rosto assim…") → um empurrão rápido mostra o depois, com o antes na beirada esquerda, e a segunda
+frase ("E deixar ele assim através da harmonização facial ✨") → outro empurrão volta e abre a
+comparação: antes e depois lado a lado, com o rosto completo dos dois (pedido do dono, 08/12; a referência
+cortava os rostos), com o @ no fim.
+
+Medido quadro a quadro num oitavo vídeo de referência (03/12/2026, 12,3 s, só fotos, rosto de frente).
+Chamado pelo plano.py com --estilo cortina.
+"""
+import numpy as np
+
+from comum import FONTES, H, W, fonte
+from doses import deslocar_musica, escolher_virada
+from mapa import lado_a_lado, limites_da_foto, na_tela
+
+GANCHO_PADRAO = "Meu dom é pegar um rosto assim…"
+RESPOSTA_PADRAO = "E deixar ele assim através da harmonização facial ✨"
+ESTRELA = "✨"
+# onde a tela começa na tira (fração da largura): 0 = só o antes; 1 = só o depois (medido na referência)
+BEIRADA = 0.083
+
+
+def regua_frontal(info, camera, lados):
+    """Aproxime o par frontal segundo a referência, com a mesma escala nas duas fotos."""
+    estados = ("antes", "depois")
+    if any(info.get("pontos_" + est) is None for est in estados):
+        return camera, lados
+    pontos = np.asarray([info["pontos_" + est] for est in estados], float)
+    olhos = pontos[:, [33, 133, 263, 362], :2].mean(axis=(0, 1))
+    altura = float(np.mean(pontos[:, 152, 1] - pontos[:, 10, 1]))
+    if altura <= 0:
+        return camera, lados
+    # A tira desloca os olhos 8,3% para cada lado durante as duas pausas.
+    # Preserve o limite de nitidez do preparo e uma margem além de cada bochecha.
+    from preparar import LARGURA_MINIMA
+    limites = [limites_da_foto(info[est]) for est in estados]
+    x0, y0 = np.max(np.asarray(limites)[:, :2], axis=0)
+    x1, y1 = np.min(np.asarray(limites)[:, 2:], axis=0)
+    pixel = max(np.linalg.norm(np.asarray(info[est]["recorte"])[0, :2]) for est in estados)
+    raio = max(1., float(np.abs(pontos[:, :, 0] - olhos[0]).max()))
+    zoom = max(camera[2], min(0.438 * H / altura, W / (LARGURA_MINIMA * pixel),
+                              (0.5 - BEIRADA - 0.04) * W / raio))
+    if x1 - x0 >= W / zoom and y1 - y0 >= H / zoom:
+        cx = np.clip(olhos[0], x0 + W / (2 * zoom), x1 - W / (2 * zoom))
+        cy = np.clip(olhos[1] + (0.5 - 0.352) * H / zoom,
+                     y0 + H / (2 * zoom), y1 - H / (2 * zoom))
+        camera = [round(float(cx), 1), round(float(cy), 1), round(float(zoom), 4)]
+
+    # A comparação usa meia tela por foto. O contorno inteiro tem prioridade
+    # sobre o tamanho das faixas pretas. Centralize o par na mesma linha dos olhos.
+    z = min(lados["zoom"], 0.33 * H / altura)
+    if z <= 0 or any(f[2] - f[0] < W / (2 * z) for f in limites):
+        return camera, lados
+    cy = float(olhos[1] + (0.5 - 0.412) * H / z)
+    meia_altura = min(cy - y0, y1 - cy, 0.42 * H / z)
+    if meia_altura <= np.abs(pontos[:, :, 1] - cy).max():
+        return camera, lados
+    dupla = dict(lados, zoom=round(z, 4), cy=round(cy, 1),
+                 y=[round(cy - meia_altura, 1), round(cy + meia_altura, 1)])
+    for i, est in enumerate(estados):
+        esq, _, dir_, _ = limites[i]
+        dupla[est] = round(float(np.clip(lados[est], esq + W / (4 * z), dir_ - W / (4 * z))), 1)
+    return camera, dupla
+
+
+def montar(estado, a, cfg):
+    """Como nos estilos doses e foco: o depois (o primeiro empurrão) cai no momento alto da música; a
+    faixa começa num início de compasso e quem se ajusta é o tempo do antes."""
+    if getattr(a, "todos_angulos", False) and len(estado["ordem_angulos"]) > 1:
+        return montar_sequencia(estado, a, cfg)
+    plano = montar_base(estado, a, cfg)
+    m = estado.get("musica")
+    if not m or not m.get("pontos_altos"):
+        return plano
+    pa = escolher_virada(m, getattr(a, "virada", None))
+    if pa is None:
+        return plano
+    natural = plano["eventos"]["corte"]
+    cps = [b for b in m.get("compassos", []) if b >= 0]
+    opcoes = [b for b in cps if natural - 1.6 <= pa - b <= natural + 2.2]
+    if natural - 1.6 <= pa <= natural + 2.2:
+        opcoes.append(0.0)
+    if not opcoes:
+        plano["avisos"].append(f"o momento alto ({pa:.1f} s da faixa) vem cedo demais para este vídeo: o depois não cai nele")
+        return plano
+    inicio = min(opcoes, key=lambda b: abs((pa - b) - natural))
+    novo = montar_base(dict(estado, musica=deslocar_musica(m, inicio)), a, cfg, corte_alvo=pa - inicio)
+    novo["musica_inicio"] = round(inicio, 3)
+    novo["virada"] = round(pa, 3)
+    novo["viradas_opcoes"] = [[c[0], c[1]] for c in m["pontos_altos"][:3]]
+    if m["duracao"] - inicio < novo["eventos"]["fim"]:
+        novo["avisos"].append("a música termina antes do vídeo e vai repetir: use uma faixa mais longa")
+    return novo
+
+
+def montar_base(estado, a, cfg, corte_alvo=None):
+    from plano import encaixe
+    angs = estado["ordem_angulos"]
+    A = "frente" if "frente" in angs else angs[0]  # a referência é de frente
+    snap, apos, volta = encaixe(estado)
+    forte = getattr(apos, "forte", apos)
+    r2 = lambda x: round(float(x), 2)
+    avisos = []
+
+    def limites(est):
+        return limites_da_foto(estado["angulos"][A][est])
+
+    # a mesma câmera nas duas fotos (o depois já vem alinhado ao antes): o mínimo que cobre as duas
+    s = 1.0
+    for est in ("antes", "depois"):
+        x0, y0, x1, y1 = limites(est)
+        s = max(s, W / max(x1 - x0, 1), H / max(y1 - y0, 1))
+    cxs, cys = [], []
+    for est in ("antes", "depois"):
+        x0, y0, x1, y1 = limites(est)
+        cxs.append((x0 + W / (2 * s), x1 - W / (2 * s)))
+        cys.append((y0 + H / (2 * s), y1 - H / (2 * s)))
+    cx = float(np.clip(W / 2, max(c[0] for c in cxs), min(c[1] for c in cxs)))
+    cy = float(np.clip(H / 2, max(c[0] for c in cys), min(c[1] for c in cys)))
+    cam = [round(cx, 1), round(cy, 1), round(s, 4)]
+    lados = lado_a_lado(estado, A)
+    if A == "frente" and not getattr(a, "todos_angulos", False):
+        cam, lados = regua_frontal(estado["angulos"][A], cam, lados)
+    camera = {"de": cam, "para": cam, "curva": "linear"}
+
+    seg = []
+
+    def tira(ini, fim, x0, x1, curva=""):
+        seg.append({"tipo": "tira", "angulo": A, "ini": r2(ini), "fim": r2(fim), "x": [round(x0 * W, 1), round(x1 * W, 1)],
+                    "curva": curva, "camera": camera})
+
+    natural = 6.2
+    if corte_alvo is not None and 4.2 <= corte_alvo <= 9.0:
+        corte = corte_alvo  # o depois aparece no momento alto da música
+    else:
+        if corte_alvo is not None:
+            avisos.append("o momento alto da música ficou longe demais do tempo do antes: o depois não cai nele")
+        corte = forte(5.8, 6.6, natural)
+    EMPURRA1, EMPURRA2 = 0.22, 0.35  # empurrões rápidos, com aceleração e freada (referência: 0,2 e 0,34 s)
+    tira(0.0, corte, BEIRADA, BEIRADA, "linear")
+    tira(corte, corte + EMPURRA1, BEIRADA, 1 - BEIRADA)
+    volta_ = forte(corte + EMPURRA1 + 2.2, corte + EMPURRA1 + 2.8, corte + EMPURRA1 + 2.4)
+    tira(corte + EMPURRA1, volta_, 1 - BEIRADA, 1 - BEIRADA, "linear")
+    # a comparação entra no empurrão: antes | depois com o rosto completo dos dois, até o fim
+    desliza = volta_ + EMPURRA2
+    fim = desliza + 3.4
+    div = {"tipo": "dividida", "angulo": A, "lados": lados}
+    seg.append({"tipo": "empurra", "angulo": A, "ini": r2(volta_), "fim": r2(desliza), "camera": camera,
+                "x": round((1 - BEIRADA) * W, 1), "para": div})
+    seg.append(dict(div, ini=r2(desliza), fim=r2(fim)))
+
+    # ---------- frases ----------
+    def quebra(frase, papel, larg):
+        f = fonte(papel)
+        tam = FONTES[papel][1]
+        medir = lambda l: sum(f.getlength(p) for p in l.split(ESTRELA)) + 0.95 * tam * l.count(ESTRELA)
+
+        def guloso(lim):
+            linhas, cur = [], ""
+            for p in frase.split():
+                teste = (cur + " " + p).strip()
+                if medir(teste) <= lim or not cur:
+                    cur = teste
+                else:
+                    linhas.append(cur)
+                    cur = p
+            return linhas + ([cur] if cur else [])
+        base = guloso(larg)
+        lo, hi = larg * 0.4, larg
+        for _ in range(18):  # linhas equilibradas (nada de palavra sozinha)
+            mid = (lo + hi) / 2
+            if len(guloso(mid)) <= len(base):
+                hi = mid
+            else:
+                lo = mid
+        return guloso(hi)
+
+    gancho = (getattr(a, "gancho", None) or GANCHO_PADRAO).strip()
+    resposta = (getattr(a, "resposta", None) or RESPOSTA_PADRAO).strip()
+    passo = FONTES["frase_cortina"][1] * 1.08
+    P = estado["angulos"][A]["pontos_antes"]
+    queixo = na_tela(np.array(P)[152, :2], cam)[1] if P is not None else H * 0.6
+    letreiros = []
+    for texto, ini, fim_l, entra, sai in ((gancho, 0.3, corte, 0.35, 0.0), (resposta, corte, volta_ + 0.05, 0.0, 0.12)):
+        linhas = quebra(texto, "frase_cortina", W * 0.62)
+        topo = H * 0.71 - passo * len(linhas) / 2  # no peito, como na referência
+        topo = max(topo, queixo + 0.035 * H)       # nunca em cima do queixo
+        topo = min(topo, H * 0.81 - passo * len(linhas))  # acima da legenda do Reels
+        letreiros.append({"linhas": linhas, "papel": "frase_cortina", "brilho": True, "ini": r2(ini), "fim": r2(fim_l),
+                          "entra": entra, "sai": sai, "centro_topo": [W / 2, round(topo, 1)]})
+        if len(linhas) > 3:
+            avisos.append("frase longa: passou de 3 linhas; encurte o --gancho ou a --resposta")
+
+    return {"estilo": "cortina", "angulos": [A], "letreiros": letreiros, "segmentos": seg, "avisos": avisos,
+            "eventos": {"fim": r2(fim), "saida": r2(fim), "corte": r2(corte), "volta": r2(volta_), "desliza": r2(desliza)},
+            "final": a.final, "final_topo": round(H * 0.755, 1),
+            "musica_embutida": bool(estado.get("musica")) and estado["musica"].get("origem") != "app"}
+
+def montar_sequencia(estado, a, cfg):
+    """Uma passagem por par. A câmera e a escala são compartilhadas dentro do par."""
+    ordem = [ang for ang in ("frente", "perfil", "lado") if ang in estado["ordem_angulos"]]
+    quadros, textos = [], []
+    for i, ang in enumerate(ordem):
+        base = montar_base(dict(estado, ordem_angulos=[ang], musica=None), a, cfg)
+        cam = base["segmentos"][0]["camera"]
+        offset = 6 * i
+        def tempo(t):
+            return round(offset + t, 3)
+        def incluir(inicio, fim, tipo, **detalhes):
+            quadros.append(dict(tipo=tipo, angulo=ang, ini=tempo(inicio), fim=tempo(fim), **detalhes))
+        def legenda(palavras, inicio, fim, x, y):
+            textos.append(dict(linhas=palavras, papel="frase_cortina", brilho=True, ini=tempo(inicio),
+                                fim=tempo(fim), entra=0.15, sai=0.1, centro_topo=[x, y]))
+        dupla = dict(tipo="dividida", angulo=ang, lados=lado_a_lado(estado, ang))
+        if ang == "lado":
+            # Reserve espaço à frente do nariz mesmo em um perfil fechado.
+            lados = dupla["lados"]
+            meia = W / (4 * lados["zoom"])
+            for est in ("antes", "depois"):
+                info = estado["angulos"][ang]
+                pontos = info.get("pontos_" + est)
+                if pontos is not None:
+                    x0, _, x1, _ = limites_da_foto(info[est])
+                    frente = 1 if pontos[1][0] > lados[est] else -1
+                    lados[est] = round(float(np.clip(lados[est] + frente * 0.14 * meia, x0 + meia, x1 - meia)), 1)
+        incluir(0, 1.6, "tira", camera=cam, x=[0, 0], etapa="antes")
+        incluir(1.6, 1.9, "tira", camera=cam, x=[0, W])
+        incluir(1.9, 3.5, "tira", camera=cam, x=[W, W], etapa="depois")
+        incluir(3.5, 3.8, "empurra", camera=cam, x=W, para=dupla)
+        incluir(3.8, 6, "dividida", lados=dupla["lados"], etapa="comparação")
+        for j, (titulo, inicio, fim) in enumerate((("Antes", 0, 1.6), ("Depois", 1.9, 3.5))):
+            original = base["letreiros"][j]
+            frase = original["linhas"] if (a.gancho if j == 0 else a.resposta) else [titulo]
+            legenda(frase, inicio, fim, W/2, original["centro_topo"][1])
+            legenda([titulo], 3.8, 6, W*(0.25+0.5*j), H*0.675)
+    fim = len(ordem)*6
+    return dict(base, angulos=ordem, segmentos=quadros, letreiros=textos,
+                eventos=dict(corte=1.6, volta=3.5, desliza=3.8, fim=fim, saida=fim),
+                musica_embutida=bool(estado.get("musica")) and estado["musica"].get("origem") != "app")

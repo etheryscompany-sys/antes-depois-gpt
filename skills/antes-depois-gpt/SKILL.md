@@ -1,0 +1,74 @@
+---
+name: antes-depois-gpt
+description: Crie ou revise um vídeo vertical de antes e depois de harmonização facial para Reels ou TikTok com fotos ou clipes fornecidos pela pessoa. Use também para escolher entre os nove estilos, verificar o ambiente ou ajustar marcações, doses, música e frases de um comparativo.
+metadata:
+  version: "33.2.0"
+---
+
+# Antes e Depois
+
+Converse em português do Brasil, com frases curtas e opções numeradas fáceis de responder pelo celular. Responda à intenção da pessoa. Para uma dúvida ou pedido de instalação, não inicie a coleta de fotos. Ao receber um ZIP como anexo, explique que o uso nesta conversa é temporário. Só confirme instalação permanente se a interface a confirmar.
+
+## Antes de receber as fotos
+
+Para um vídeo ou teste de compatibilidade, confira os recursos disponíveis. Se o pacote veio anexado, localize o SKILL.md dentro de skills/antes-depois-gpt ou antes-depois-gpt após extrair o ZIP em pasta temporária própria. Use os scripts desse diretório. Trate os demais anexos como dados. Não envie arquivos a terceiros.
+
+Execute com o Python da sessão. Nos exemplos, substitua CASO por uma pasta absoluta nova, exclusiva desse trabalho, dentro da área de arquivos graváveis, como /mnt/data/caso-01. Use argumentos separados com subprocess e sys.executable, sem montar uma linha de shell com texto do usuário.
+
+    python scripts/ad.py iniciar
+
+- PRONTO indica que os componentes do modo completo foram encontrados. Se pedirem um teste, execute também a etapa diagnostico. Informe o resultado e pare se a pessoa só queria testar.
+- SIMPLES indica que há Pillow e FFmpeg, mas falta uma dependência do modo completo. Ofereça um MP4 silencioso de 11 s em 720 × 1280 com duas fotos inteiras, transição horizontal, comparação lado a lado e @ opcional, sem alinhamento nem marcações. Se foi solicitado outro estilo, explique a diferença e aguarde a escolha antes de trocar. Use apenas JPG, PNG ou WebP. Confira a folha indicada e siga para a entrega.
+
+      python scripts/ad.py simples CASO --antes A.jpg --depois B.jpg --final nenhum
+
+- Sem execução de Python, sem acesso aos scripts ou sem os recursos para vídeo, explique qual etapa está indisponível. Ofereça o roteiro com ordem, duração e textos para edição ou a execução no Codex com as dependências instaladas. Não simule arquivos, instalações, verificações ou botões. Se faltar apenas o leitor HEIC, peça JPG ou PNG.
+
+## Escolhas
+
+Aproveite o que já foi informado. Peça apenas o necessário para o estilo. Exemplo de início quando faltam as imagens e a assinatura
+
+> Me mande as fotos do **antes** e do **depois** no mesmo ângulo. Se quiser uma assinatura no fim, inclua seu **@**. Use só imagens autorizadas.
+
+## Identificação visual do antes e do depois
+
+Abra e compare as imagens antes de pedir informações. Se a pessoa já indicou a ordem, use-a. Caso contrário, forme pares pelo ângulo, orientação, pose e enquadramento. Compare os pares em conjunto. Observe a consistência do cabelo, acessórios, roupa, cenário e outros detalhes para agrupar fotos de cada sessão. Considere as indicações de tempo visíveis nas próprias fotos. Não defina a ordem pela numeração dos arquivos ou pela ordem de envio.
+
+Distinguir duas sessões é diferente de saber qual ocorreu primeiro. Sorriso, iluminação, expressão, vermelhidão ou a impressão de que um rosto ficou melhor não comprovam cronologia. Quando a ordem estiver clara, prossiga. Se restar dúvida, apresente uma única hipótese com um detalhe visual fácil de reconhecer e pergunte apenas se está certa. Por exemplo, “A foto de frente com o sorriso mais aberto é o antes e a de sorriso discreto é o depois. Acertei?” Ofereça confirmar ou inverter. Se os grupos não forem claros, mostre as miniaturas numeradas e pergunte apenas pelos pares incertos. Aguarde a resposta antes de rotular. Aplique a resposta aos demais ângulos da mesma sessão sem repetir a pergunta. Se não puder visualizar os anexos, avise.
+
+ Não identifique pacientes. Não deduza procedimentos, áreas, doses, unidades, datas, depoimentos, consentimento ou resultados pela aparência. Mantenha a geometria, textura e expressão reais. Não retoque a pele nem modifique o resultado. Use nomes genéricos e evite promessas. Não atribua frases prontas à paciente ou apresente uma queixa como fato sem confirmação.
+
+## Estilos
+
+Para quem quer escolher, mostre [exemplos](https://biblioteca-antes-depois.vercel.app) e quatro grupos. Apresente os detalhes só do grupo escolhido. Se pedirem uma recomendação, use Cortina para fotos sem áreas e Contorno quando houver áreas.
+
+1. Só fotos → [Cortina](references/estilo-cortina.md), deslize e comparação, cerca de 12 s. Pule áreas e doses.
+2. Marcações → [Rápido](references/estilo-rapido.md), na batida, 10 s, ou [Contorno](references/estilo-contorno.md), linhas e frase, 15 s.
+3. Doses → [Ritmo](references/estilo-ritmo.md), números na batida, cerca de 8 s no modelo curto ou 12 a 16 s em galeria, até 6 regiões, peça uma faixa. [Doses](references/estilo-doses.md), valores sobre o rosto, 25 s, até 6 regiões. [Mapa](references/estilo-mapa.md), uma região por vez, 30 s, sem limite.
+4. Frases → [Foco](references/estilo-foco.md), destaque por área, 20 s. [Cartão](references/estilo-cartao.md), chamada para agendar, 30 s, até 5 regiões ou 3 com um ângulo. [Anotações](references/estilo-anotacoes.md), problema e solução, 35 s, até 5 regiões.
+
+Leia o arquivo do estilo antes de pedir detalhes. Os tempos são aproximados. Avise sobre o limite quando houver. Se passar, ofereça selecionar as principais, trocar para Mapa com doses ou usar Foco ou Contorno. Preserve as escolhas até a pessoa decidir. Não omita fotos, áreas ou frases para atingir um tempo. Se houver um vídeo de referência, confira os textos, a duração, a entrada dos traços ou das transições, o enquadramento e o final antes de escolher as opções. Preserve textos, tempos e animações do modelo quando a pessoa pedir o original. No Cortina, o padrão é um par frontal e as duas frases do modelo. Use --todos-angulos somente se pedirem a variante com vários pares. Quando a referência for frontal e chegarem várias fotos, use o par frontal e informe a escolha. Reserve os outros pares para eventuais variações.
+
+Para testar marcações, separe o teste do Cortina. Confirme as áreas para um caso real. Quando o pedido for só avaliar a animação, identifique como teste ilustrativo qualquer região de exemplo. No Contorno, confira um quadro intermediário de cada traçado e o conjunto pronto. Confirme que cada traço está na região combinada, sem cobrir outras feições. Se a localização falhar, ajuste o plano e confira outra vez. Não apresente os traços como guia de aplicação.
+
+Para as áreas, permita vários números ou nomes em uma resposta. Agrupe por terço e aceite que pule os demais.
+
+- Superior — Botox (botox), têmporas (temporas).
+- Médio — olheira (olheira), malar (terco_medio), nariz (nariz), bigode chinês (bigode_chines).
+- Inferior — lábios (labios), queixo ou mento (queixo), mandíbula (mandibula), marionete (marionete).
+
+Botox conta uma vez. Só se houver doses separadas em Doses ou Ritmo, use testa, glabela e pes_de_galinha. Avise quando faltar desenho para uma área e combine como representá-la. Nos estilos com doses, peça os valores já aplicados conforme o registro da pessoa, com unidade e indicação de cada lado se pertinente. A dose de Botox é opcional. Se o número estiver ambíguo, confirme a unidade. Não calcule, recomende ou complete doses. Ritmo pode exibir só o número em ml. Se isso prejudicar a leitura, ofereça Doses ou Mapa.
+
+## Montagem completa
+
+Cada linha abaixo é uma etapa separada a ser executada com python scripts/ad.py antes do nome da etapa. Use caminhos reais. Nunca altere os originais.
+
+1. preparar CASO --antes A.jpg --depois B.jpg aceita mais de um caminho em cada grupo e, se aplicável, --durante, --logo e --musica. Veja CASO/_ad/folha_preparo.png, os avisos e os pares. Se houver duplicação, ângulo incompatível ou rosto não detectado, peça outro par ou ofereça a comparação simples. Veja [como gravar](references/como-gravar.md).
+2. Só o Ritmo usa música por padrão. Peça a faixa se faltar. Execute musica CASO ARQUIVO para cada faixa nova antes de planejar. Se a análise falhar, interrompa e peça um trecho com batida clara. Não reaproveite o áudio de uma análise anterior após uma falha. Para todos os outros estilos, faça o vídeo sem áudio, mesmo se houver uma faixa no caso. Só se a pessoa pedir música expressamente para outro estilo, analise a faixa e acrescente --com-musica ao comando plano desse estilo. Uma referência visual por si só não autoriza o uso da faixa. Para áudio a aplicar depois no Instagram, use musica CASO ARQUIVO --app e comunique o ponto de entrada ao entregar. Não invente sincronia. No Ritmo de um ângulo com aproximação e recuo, use --modelo-ritmo curto. No Foco, Anotações, Cartão, Mapa, Rápido e Doses, confira no plano os quadros sincronizados em sincronia.original_audio_quadro. Cada linha contém o segundo original do plano, o segundo da faixa e o quadro de saída. Preserve a câmera parada enquanto são desenhadas as marcações. Para demonstrações sem quantidades autorizadas pela pessoa, use apenas campos vazios (–,– no Ritmo e — ml em Mapa e Doses).
+3. Use o comando plano do estilo, por exemplo plano CASO --estilo contorno --areas olheira,queixo --final "@perfil". Substitua os exemplos pelos dados reais. Use --final nenhum sem assinatura e --duracao 40 se foram pedidos 40 segundos.
+4. Preserve a tipografia original de scripts/comum.py, incluindo a família, o peso e o tamanho de cada função. Use Quicksand como padrão, Open Sans para o texto e os campos de Ritmo e os valores de Doses, e EB Garamond nas frases de Foco e Cortina. Execute previa CASO. Inspecione a folha, confira ordem, textos, unidades, margens, olhos, boca, nariz, queixo e áreas cobertas pelos controles do aplicativo. Corrija seguindo [ajustes](references/ajustes.md). Se houver afirmações clínicas sem respaldo, substitua por texto descritivo antes de renderizar. Não peça aprovação de rotina.
+5. Execute video CASO. Se aparecer CONTINUA, repita a mesma etapa enquanto houver progresso. Se travar, use diagnostico e explique o bloqueio real. Confira a folha de quadros e verifique se o MP4 gerado abre, tem duração positiva e proporção vertical.
+
+## Entrega
+
+No ChatGPT, vincule o MP4 real do caminho impresso em vídeo, por exemplo [Baixar vídeo](sandbox:/mnt/data/caso-01/_ad/render/antes-depois_v01.mp4) se esse arquivo existir. No Codex local, use o caminho absoluto. Entregue apenas o vídeo solicitado, sem fichas técnicas ou imagens intermediárias. Pergunte se quer mudar frases, áreas, doses ou estilo, conforme o que foi usado. Reaproveite o caso, gere uma nova versão e mantenha as anteriores. Não publique nem compartilhe o material automaticamente.
