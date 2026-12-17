@@ -65,6 +65,9 @@ def sincronizar(plano, musica):
         real = quadro/FPS
         if min(real-pontos[esq],pontos[dir]-real)<.025 or abs(real-tempo)>.24:
             continue
+        # Uma batida próxima não deve encurtar a leitura nem sobrepor as animações.
+        if real-pontos[esq] < .95*(t-esq) or pontos[dir]-real < .95*(dir-t):
+            continue
         pontos[t] = math.floor(real*1000)/1000
         insort(nos,t)
         registro.append([round(t,3),round(inicio+alvo,4),quadro])

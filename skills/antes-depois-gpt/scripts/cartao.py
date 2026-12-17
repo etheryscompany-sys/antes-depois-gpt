@@ -248,7 +248,7 @@ def montar(estado, a, cfg):
                 rotulos.append({"ini": r2(t), "texto_em": r2(t + 0.3), "area": ar, "linhas": linhas, "ancora": [round(cx, 1), round(cy, 1)],
                                 "contorno": None, "caminho": [], "texto_centro_topo": [round(cx, 1), round(cy - alt_rot / 2, 1)],
                                 "alinhar": "centro"})
-                t = apos(t + 0.75, t + 1.15, t + 0.85)
+                t = apos(t + 1.3, t + 1.7, t + 1.35)
                 continue
             g = geometria_regiao(ar, P, lado, fx, u, frontal)
             ancora = ponto_da_area(ar, P, lado, u, g, c)
@@ -285,8 +285,8 @@ def montar(estado, a, cfg):
                             "caminho": caminho, "texto_centro_topo": centro_topo, "alinhar": "centro"})
             if dist > 620:
                 avisos.append(f"{ar} ({ang}): o rótulo ficou longe do ponto; confira na prévia")
-            t = apos(t + 0.75, t + 1.15, t + 0.85)
-        fim = apos(t + 1.5, t + 2.1, t + 1.7) if ars else sw + 2.6
+            t = apos(t + 1.3, t + 1.7, t + 1.35)
+        fim = apos(t + 2.35, t + 2.9, t + 2.45) if ars else sw + 2.6
         anel["fim"] = r2(fim - 0.05)
         aneis.append(anel)
         for rr in rotulos:
@@ -301,10 +301,10 @@ def montar(estado, a, cfg):
                         "camera": {"de": ident, "para": ident}, "src_ini": round(fim_src - (congela - ini), 3),
                         "src_fim": round(fim_src, 3)})
             seg.append({"tipo": "foto", "angulo": ang, "estado": est, "ini": r2(congela), "fim": r2(fim),
-                        "camera": {"de": ident, "para": ident, "curva": "linear"}, "aproxima": [1.0, 1.035]})
+                        "camera": {"de": ident, "para": ident, "curva": "linear"}})
         else:
             seg.append({"tipo": "foto", "angulo": ang, "estado": est, "ini": r2(ini), "fim": r2(fim),
-                        "camera": {"de": ident, "para": ident, "curva": "linear"}, "aproxima": [1.0, 1.045]})
+                        "camera": {"de": ident, "para": ident, "curva": "linear"}})
         return fim
 
     def secao(est, ini):
@@ -330,7 +330,7 @@ def montar(estado, a, cfg):
     # 2) cartão do procedimento (foto do dia, se houver; senão só o nome, sobre o depois desfocado)
     nome = (a.procedimento_nome or "").strip()
     if estado.get("durante") or nome:
-        fim_p = apos(corte + 2.8, corte + 3.4, corte + 3.0)
+        fim_p = apos(corte + 3.8, corte + 4.4, corte + 4.0)
         z = lambda k: [W / 2, H / 2, round(1.0 + 0.06 * k, 4)]
         if estado.get("durante"):
             seg.append({"tipo": "foto", "angulo": "durante", "estado": "durante", "ini": r2(corte), "fim": r2(fim_p),
@@ -363,7 +363,7 @@ def montar(estado, a, cfg):
     ov = P[OVAL, :2]
     alt_rosto = float(ov[:, 1].max() - ov[:, 1].min()) * 1.35
     zd = round(min(1.0, (H / 2) * 0.95 / max(alt_rosto, 1)), 3)  # o rosto enche cada metade
-    fim_d = apos(corte + 2.8, corte + 3.4, corte + 3.0)
+    fim_d = apos(corte + 3.8, corte + 4.4, corte + 4.0)
     seg.append({"tipo": "cartao_div", "angulo": ang_div, "rosto": [W / 2, round(float(ov[:, 1].mean()), 1), zd],
                 "ini": r2(corte), "fim": r2(fim_d), "zoom": [1.0, 1.04], "entra": 0.8})
     corte = fim_d + 0.45

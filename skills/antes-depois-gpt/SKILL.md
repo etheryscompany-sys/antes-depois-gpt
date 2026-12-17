@@ -2,7 +2,7 @@
 name: antes-depois-gpt
 description: Crie ou revise um vídeo vertical de antes e depois de harmonização facial para Reels ou TikTok com fotos ou clipes fornecidos pela pessoa. Use também para escolher entre os nove estilos, verificar o ambiente ou ajustar marcações, doses, música e frases de um comparativo.
 metadata:
-  version: "33.3.0"
+  version: "34.0.0"
 ---
 
 # Antes e Depois
@@ -42,12 +42,12 @@ Distinguir duas sessões é diferente de saber qual ocorreu primeiro. Sorriso, i
 
 Para quem quer escolher, mostre [exemplos](https://biblioteca-antes-depois.vercel.app) e quatro grupos. Apresente os detalhes só do grupo escolhido. Se pedirem uma recomendação, use Cortina para fotos sem áreas e Contorno quando houver áreas.
 
-1. Só fotos → [Cortina](references/estilo-cortina.md), deslize e comparação, cerca de 12 s. Pule áreas e doses.
-2. Marcações → [Rápido](references/estilo-rapido.md), na batida, 10 s, ou [Contorno](references/estilo-contorno.md), linhas e frase, duração por área e ângulo.
-3. Doses → [Ritmo](references/estilo-ritmo.md), números na batida, cerca de 8 s no modelo curto ou 12 a 16 s em galeria, até 6 regiões, peça uma faixa. [Doses](references/estilo-doses.md), valores sobre o rosto, 25 s, até 6 regiões. [Mapa](references/estilo-mapa.md), uma região por vez, 30 s, sem limite.
-4. Frases → [Foco](references/estilo-foco.md), destaque por área, 20 s. [Cartão](references/estilo-cartao.md), chamada para agendar, 30 s, até 5 regiões ou 3 com um ângulo. [Anotações](references/estilo-anotacoes.md), problema e solução, 35 s, até 5 regiões.
+1. Só fotos → [Cortina](references/estilo-cortina.md), deslize e comparação, cerca de 15,5 s. Pule áreas e doses.
+2. Marcações → [Rápido](references/estilo-rapido.md), uma área por vez, cerca de 14 s, ou [Contorno](references/estilo-contorno.md), linhas e frase, duração por área e ângulo.
+3. Doses → [Ritmo](references/estilo-ritmo.md), números na batida, cerca de 8 s no modelo curto ou tempo variável em galeria, até 6 regiões, peça uma faixa. [Doses](references/estilo-doses.md), valores sobre o rosto, 28 s, até 6 regiões. [Mapa](references/estilo-mapa.md), uma região por vez, 41 s, sem limite.
+4. Frases → [Foco](references/estilo-foco.md), destaque por área, 36 s. [Cartão](references/estilo-cartao.md), chamada para agendar, 36 s, até 5 regiões ou 3 com um ângulo. [Anotações](references/estilo-anotacoes.md), problema e solução, 35 s, até 5 regiões.
 
-Leia o arquivo do estilo antes de pedir detalhes. Os tempos são aproximados. Avise sobre o limite quando houver. Se passar, ofereça selecionar as principais, trocar para Mapa com doses ou usar Foco ou Contorno. Preserve as escolhas até a pessoa decidir. Não omita fotos, áreas ou frases para atingir um tempo. Se houver um vídeo de referência, confira os textos, a duração, a entrada dos traços ou das transições, o enquadramento e o final antes de escolher as opções. Preserve textos, tempos e animações do modelo quando a pessoa pedir o original. No Cortina, o padrão é um par frontal e as duas frases do modelo. Use --todos-angulos somente se pedirem a variante com vários pares. Quando a referência for frontal e chegarem várias fotos, use o par frontal e informe a escolha. Reserve os outros pares para eventuais variações.
+Leia o arquivo do estilo antes de pedir detalhes. Os tempos são exemplos, considerando até três ângulos e quatro regiões. Use a duração calculada pelo plano. Se pedirem um vídeo curto demais, explique a duração mínima e ofereça reduzir o número de regiões ou ângulos antes de alterar as escolhas. Avise sobre o limite quando houver. Se passar, ofereça selecionar as principais, trocar para Mapa com doses ou usar Foco ou Contorno. Preserve as escolhas até a pessoa decidir. Não omita fotos, áreas ou frases para atingir um tempo. Se houver um vídeo de referência, confira os textos, a duração, a entrada dos traços ou das transições, o enquadramento e o final antes de escolher as opções. Preserve textos, tempos e animações do modelo quando a pessoa pedir o original. No Cortina, o padrão é um par frontal e as duas frases do modelo. Use --todos-angulos somente se pedirem a variante com vários pares. Quando a referência for frontal e chegarem várias fotos, use o par frontal e informe a escolha. Reserve os outros pares para eventuais variações.
 
 Para testar marcações, separe o teste do Cortina. Confirme as áreas para um caso real. Quando o pedido for só avaliar a animação, identifique como teste ilustrativo qualquer região de exemplo. No Contorno, confira um quadro intermediário de cada traçado e o conjunto pronto. Confirme que cada traço está na região combinada, sem cobrir outras feições. Se a localização falhar, ajuste o plano e confira outra vez. Não apresente os traços como guia de aplicação.
 

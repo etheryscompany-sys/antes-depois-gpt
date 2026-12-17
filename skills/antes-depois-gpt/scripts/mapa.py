@@ -289,7 +289,7 @@ def montar(estado, a, cfg):
                "contornos": [dict(c, pontos=[na_tela(q, cam) for q in c["pontos"]]) for c in g["contornos"]],
                "vetores": [[na_tela(v[0], cam), na_tela(v[1], cam)] for v in g["vetores"]], "dose": None,
                "pontos": [na_tela(q, cam) for q in g.get("pontos", [])], "raio": round(botox.raio(u) * cam[2], 1)}
-        fim_reg = chegada + 3.0
+        fim_reg = chegada + 3.7
         if texto and g.get("texto_centro") is not None:  # Botox: a palavra na própria testa, sem seta
             cx, cy = na_tela(g["texto_centro"], cam)
             digitar = chegada + 1.0
@@ -314,12 +314,13 @@ def montar(estado, a, cfg):
             digitar = chegada + 1.3
             reg["dose"] = {"ponto": [float(dp[0]), float(dp[1])], "tracejado": tracejado, "texto": texto,
                            "texto_centro_topo": pos, "digitar_em": r2(digitar)}
-            fim_reg = max(fim_reg, digitar + len(texto) / 18.0 + 1.2)
+        if reg["dose"]:
+            fim_reg = max(fim_reg, digitar + len(texto) / 18.0 + 2.2)
         reg["fim"] = r2(fim_reg)
         trecho(chegada, fim_reg, cam, cam)
         regioes.append(reg)
         cam_ant = cam
-        t2 = apos(fim_reg - 0.05, fim_reg + 0.35, fim_reg)
+        t2 = apos(fim_reg, fim_reg + 0.35, fim_reg)
         if t2 > fim_reg:
             trecho(fim_reg, t2, cam, cam)
         t = t2
@@ -346,8 +347,10 @@ def montar(estado, a, cfg):
         periodo /= 2
     tipo_dep = "video" if depois_vivo else "foto"
     vdep = {"src0": -t} if depois_vivo else {}
-    trecho(t, t + periodo, ident, ident, tipo_dep, "depois", **dict(vdep))
-    t += periodo
+    periodo = max(1.9, periodo * 2) if estado.get("musica") else 2.0
+    inteiro = max(3.5, periodo)
+    trecho(t, t + inteiro, ident, ident, tipo_dep, "depois", **dict(vdep))
+    t += inteiro
     cam_ant = ident
     for reg in regioes:  # passeio pelo resultado: uma região por batida
         cx, cy, s = reg["camera"]
@@ -360,8 +363,8 @@ def montar(estado, a, cfg):
     t += 1.2
 
     # 4) antes | depois lado a lado, com o rosto completo dos dois
-    seg.append({"tipo": "dividida", "angulo": a0, "ini": r2(t), "fim": r2(t + 2.6), "lados": lado_a_lado(estado, a0)})
-    fim = t + 2.6
+    seg.append({"tipo": "dividida", "angulo": a0, "ini": r2(t), "fim": r2(t + 4.0), "lados": lado_a_lado(estado, a0)})
+    fim = t + 4.0
 
     return {"estilo": "mapa", "angulos": [a0], "lado_visivel": lado, "regioes": regioes, "letreiros": letreiros,
             "segmentos": seg, "eventos": {"fim": r2(fim), "saida": r2(fim), "revelacao": r2(rev)},

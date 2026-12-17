@@ -22,3 +22,5 @@ Use até seis regiões. Em um caso real, só indique as regiões e quantidades c
 ## Revisão
 
 Veja o quadro com todos os campos, o último antes e o primeiro depois. Confira se a frase está acima das sobrancelhas, se as regiões estão corretas e se nenhum texto se sobrepõe. Compare o instante da troca visual, somado ao início da faixa, com o ataque da virada. Para o corte seco, procure uma diferença de até um quadro. Escute a sequência completa quando houver reprodução disponível. Se a batida escolhida soar errada, use a virada em segundos e gere outra prévia.
+
+Na versão curta, use os ataques e as subdivisões da faixa. Reserve cerca de meio segundo ou mais com todos os campos e pelo menos 3,1 s para observar o depois. Na galeria, mantenha mais tempo em cada ângulo. Avise se algum ângulo não couber. Se a leitura ficar comprometida, peça um trecho mais longo. Não acelere a música.

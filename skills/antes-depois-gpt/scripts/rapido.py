@@ -92,7 +92,7 @@ def montar(estado, a, cfg):
     tempos = []
     for _ in areas:
         tempos.append(t)
-        t = apos(t + 0.55, t + 1.0, t + 0.66)
+        t = apos(t + 0.9, t + 1.3, t + 1.0)
     vets = []
     for i, ar in enumerate(areas):
         contornos, vetores = itens_area(ar, PA, lado, fx, u, frontal)
@@ -100,7 +100,7 @@ def montar(estado, a, cfg):
         fim_i = tempos[i + 1] if i + 1 < len(tempos) else t
         marcas.append({"ini": r2(tempos[i]), "fim": r2(fim_i), "itens": contornos, "area": ar})
     if vets:  # 3) setas (vetores) que crescem
-        fim_v = apos(t + 0.55, t + 1.0, t + 0.66)
+        fim_v = apos(t + 1.2, t + 1.65, t + 1.35)
         marcas.append({"ini": r2(t), "fim": r2(fim_v), "itens": vets, "crescer": 0.4})
         t = fim_v
     mergulho = t
@@ -123,10 +123,10 @@ def montar(estado, a, cfg):
         t += 0.25
     dep_ini = t
     # 5) depois com o contorno se desenhando (e piscando uma vez)
-    leak = apos(dep_ini + 1.5, dep_ini + 2.3, dep_ini + 1.8)
+    leak = apos(dep_ini + 2.9, dep_ini + 3.5, dep_ini + 3.1)
     foto(B, "depois", dep_ini, leak)
     marcas.append({"ini": r2(dep_ini + 0.15), "fim": r2(leak + 0.1), "itens": contorno_branco(areas, PB, uB),
-                   "crescer": 0.5, "piscar": [r2(dep_ini + 1.0), r2(dep_ini + 1.13)]})
+                   "crescer": 0.7, "piscar": [r2(dep_ini + 1.0), r2(dep_ini + 1.13)]})
 
     # 6) clarão para a tela dividida (depois em cima, antes embaixo), com zoom lento
     PC = np.array(estado["angulos"][C]["pontos_antes"])
@@ -137,8 +137,8 @@ def montar(estado, a, cfg):
            "rosto": [W / 2, round(float(rosto[1]), 1), z0], "zoom": [1.0, 1.06]}
     seg.append({"tipo": "clarao", "angulo": B, "estado": "depois", "ini": r2(leak), "fim": r2(leak + 0.35),
                 "camera": {"de": ident, "para": ident}, "para": div})
-    seg.append(dict(div, ini=r2(leak + 0.35), fim=r2(leak + 0.35 + 2.6)))
-    fim = leak + 0.35 + 2.6
+    seg.append(dict(div, ini=r2(leak + 0.35), fim=r2(leak + 0.35 + 3.8)))
+    fim = leak + 0.35 + 3.8
 
     return {"estilo": "rapido", "angulos": [A], "marcas": marcas, "segmentos": seg,
             "eventos": {"fim": r2(fim), "saida": r2(fim)}, "final": a.final, "final_topo": round(H * 0.505, 1),

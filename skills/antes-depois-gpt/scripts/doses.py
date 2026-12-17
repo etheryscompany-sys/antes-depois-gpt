@@ -207,7 +207,7 @@ def montar_base(estado, a, cfg, corte_alvo=None):
     t_doses = forte(4.4, 5.6, 5.0)  # compasso perto de 5 s; se não houver, a batida
     if corte_alvo is not None:  # o depois tem hora marcada (o momento alto): as doses cabem antes dela
         n_grupos = len(dict.fromkeys(areas))
-        limite = corte_alvo - 2.3 - 0.45 * max(n_grupos - 1, 0)
+        limite = corte_alvo - 3.8 - 0.9 * max(n_grupos - 1, 0)
         if t_doses > limite:
             t_doses = max(2.4, apos(limite - 0.5, limite, limite))
     # entrada: aproxima até o quadro das doses (modelo: +23%), sem o rosto passar de 55% da altura (as doses
@@ -273,10 +273,10 @@ def montar_base(estado, a, cfg, corte_alvo=None):
             letreiros.append({"linhas": [txt], "papel": papel, "ini": r2(t), "centro_topo": [round(float(q[0]), 1),
                               round(float(q[1] - alt / 2), 1)], "entra": 0.38, "sai": 0.3, "area": ar, "realce": 0.62})
         acento = getattr(apos, "acento", apos)
-        t = acento(t + 0.36, t + 0.7, t + 0.45)  # uma dose (ou par) a cada ~0,45 s, na pancada mais perto
+        t = acento(t + 0.85, t + 1.15, t + 0.9)  # uma dose (ou par) a cada ~0,9 s, na pancada mais perto
     ultima = letreiros[-1]["ini"] if letreiros else t_doses
-    corte = forte(ultima + 1.8, ultima + 3.4, ultima + 2.6)  # ~2,7 s depois da última, como na referência
-    if corte_alvo is not None and corte_alvo >= ultima + 1.2:
+    corte = forte(ultima + 3.8, ultima + 4.4, ultima + 3.8)  # 3 s com tudo legível, descontando entrada e saída
+    if corte_alvo is not None and corte_alvo >= ultima + 3.8:
         corte = corte_alvo  # o depois aparece no momento alto da música
     for l in letreiros:
         l["fim"] = r2(corte - 0.1)
@@ -299,7 +299,7 @@ def montar_base(estado, a, cfg, corte_alvo=None):
         t = f_dep
     PD = pontos(A, "depois")
     c1, c2 = cameras(PD, A, "depois", 0.52, [1.0, 1.05], 0.72)  # close final: o rosto em ~54% da altura
-    fim = forte(t + 1.8, t + 3.4, t + 2.6)
+    fim = forte(t + 3.4, t + 4.2, t + 3.6)
     info_d = estado["angulos"][A]["depois"]
     seg.append({"tipo": "video" if info_d.get("tipo") == "video" else "foto", "angulo": A, "estado": "depois",
                 "ini": r2(t), "fim": r2(fim), "camera": {"de": c1, "para": c2, "curva": "linear"}, "escuro": True})

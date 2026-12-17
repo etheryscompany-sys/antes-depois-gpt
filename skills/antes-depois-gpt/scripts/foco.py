@@ -183,13 +183,13 @@ def montar_base(estado, a, cfg, corte_alvo=None):
     n = len(areas)
     MOVE, ZOOM_OUT = 0.45, 0.6
     inicio_areas = foco + 0.3 + 0.5   # assenta na primeira área em 0,5 s
-    natural = 1.9
+    natural = 2.9
     if corte_alvo is not None:  # folga para os acentos que puxam cada parada para a pancada
         disponivel = corte_alvo - inicio_areas - ZOOM_OUT - 0.35 - 0.25 - MOVE * (n - 1)
         segura = disponivel / n
-        if segura < 1.3:
-            avisos.append("o momento alto da música vem cedo para tantas áreas: as áreas ficaram mais rápidas")
-        segura = float(np.clip(segura, 1.1, 2.8))
+        if segura < 2.9:
+            avisos.append("o momento alto da música vem cedo para tantas áreas: preservei o tempo de leitura")
+        segura = float(np.clip(segura, 2.9, 3.6))
     else:
         segura = natural
     cams = [cam_area(ar) for ar in areas]
@@ -199,7 +199,7 @@ def montar_base(estado, a, cfg, corte_alvo=None):
         ini = t  # a parada começa onde o movimento terminou (cenas sempre emendadas)
         fim_h = ini + (segura + (0.25 if i == n - 1 else 0.0))
         if i < n - 1:
-            fim_h = acento(fim_h - 0.2, fim_h + 0.2, fim_h)
+            fim_h = acento(fim_h, fim_h + 0.2, fim_h)
         cam = cams[i]
         cena(A, "antes", ini, fim_h, cam, cam, "linear")
         itens = []
@@ -207,9 +207,9 @@ def montar_base(estado, a, cfg, corte_alvo=None):
             itens.append(dict(it, pontos=[na_tela(q, cam) for q in it["pontos"]], **LINHA))
             if it.get("bolinhas"):
                 itens[-1]["raio"] = round(it["raio"] * cam[2], 1)
-        marcas.append({"ini": r2(ini + 0.06), "fim": r2(fim_h), "itens": itens, "area": ar, "crescer": 0.55})
+        marcas.append({"ini": r2(ini + 0.06), "fim": r2(fim_h), "itens": itens, "area": ar, "crescer": 0.8})
         letreiros.append({"area": ar, "linhas": [x.strip() for x in textos[ar].split("|") if x.strip()],
-                          "papel": "rotulo_foco", "ini": r2(ini + 0.5), "fim": r2(fim_h), "entra": 0.3, "sai": 0.0,
+                          "papel": "rotulo_foco", "ini": r2(ini + 0.86), "fim": r2(fim_h), "entra": 0.3, "sai": 0.0,
                           "_tracos": [it["pontos"] for it in itens], "_cam": cam})
         if i < n - 1:
             prox = acento(fim_h + MOVE - 0.12, fim_h + MOVE + 0.12, fim_h + MOVE)  # a linha nova entra na pancada
@@ -241,9 +241,9 @@ def montar_base(estado, a, cfg, corte_alvo=None):
         cena(ang_de, est_de, quando - 0.25, quando, cam_de, cam_de, "linear", escurecer=[1.0, 0.06])
         cena(ang_para, est_para, quando, quando + 0.25, cam_para, cam_para, "linear", escurecer=[0.06, 1.0])
 
-    d1 = forte(t + 1.6, t + 2.4, t + 1.9)
+    d1 = forte(t + 3.75, t + 4.35, t + 4.0)
     cena(A, "depois", t, d1 - 0.25, cam_dep0, cam_dep1, "linear")
-    blocos = [(B, 1.2, 1.9), (A, 1.0, None)] if B else [(A, 1.1, None)]
+    blocos = [(B, 2.3, 3.75), (A, 2.3, None)] if B else [(A, 2.3, None)]
     atual = (A, "depois", cam_dep1)
     for ang, antes_dur, depois_dur in blocos:
         ca0 = camera(ang, "antes", ROSTO)
@@ -260,7 +260,7 @@ def montar_base(estado, a, cfg, corte_alvo=None):
             cena(ang, "depois", f + dur_f, d2 - 0.25, cd0, cd1, "linear")
             atual, d1 = (ang, "depois", cd1), d2
         else:
-            fim = forte(f + dur_f + 2.0, f + dur_f + 2.6, f + dur_f + 2.2)  # 2 s de depois para o @
+            fim = forte(f + dur_f + 3.8, f + dur_f + 4.5, f + dur_f + 4.0)  # encerramento com o resultado
             cena(ang, "depois", f + dur_f, fim, cd0, cd1, "linear")
 
     # ---------- textos ----------

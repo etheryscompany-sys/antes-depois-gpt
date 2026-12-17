@@ -371,9 +371,9 @@ def linha_do_tempo(n_anot, angulos, estado, curta=False, teste=False):
     r = lambda x: round(float(x), 2)
     if teste:
         angulos, n_anot = angulos[:1], min(1, n_anot)
-    c = dict(congela=2.0 if curta else 3.0, texto_apos=1.0 if curta else 1.25, folga=0.1 if curta else 0.3,
-             segura=1.5 if curta else 2.5, respiro=0.6 if curta else 1.1, fusoes=[0.8, 0.5] if curta else [1.07, 0.63, 0.5],
-             depois=2.2 if curta else 3.5, antes=1.8 if curta else 3.5)
+    c = dict(congela=2.0 if curta else 3.0, texto_apos=1.0 if curta else 1.25, folga=0.55 if curta else 0.85,
+             segura=2.5 if curta else 3.5, respiro=0.6 if curta else 1.1, fusoes=[0.8, 0.5] if curta else [1.07, 0.63, 0.5],
+             depois=3.0 if curta else 4.5, antes=2.3 if curta else 3.5)
     if teste:
         c.update(congela=1.0, segura=1.0, respiro=0.5, depois=1.5)
     if curta:
@@ -401,7 +401,7 @@ def linha_do_tempo(n_anot, angulos, estado, curta=False, teste=False):
     fus_ini = saida + c["respiro"]
     if volta and not teste:
         cand = volta - c["fusoes"][0] * 0.4
-        if cand - c["respiro"] >= ult + 2.0 and cand - fus_ini < 3.0:
+        if cand - c["respiro"] >= ult + c["segura"] and cand - fus_ini < 3.0:
             fus_ini, saida = cand, cand - c["respiro"]
     seg.append({"tipo": "foto", "angulo": a0, "estado": "antes", "ini": r(congela), "fim": r(fus_ini), "zoom": [z_ab] * 2})
     t = fus_ini
@@ -429,8 +429,8 @@ def salvar(plano, a, estado, trab):
     if a.duracao and plano.get("estilo") != "ritmo":  # o tamanho que a pessoa pediu (o ritmo já monta nele)
         import duracao
         alvo = duracao.segundos(a.duracao)
-        if plano.get("estilo") == "contorno" and alvo < plano["eventos"]["fim"]:
-            plano["avisos"].append("Mantive a duração mínima do Contorno para ler as marcações e ver o resultado. Para encurtar, escolha menos ângulos ou regiões.")
+        if alvo < plano["eventos"]["fim"] - 0.01:
+            plano["avisos"].append("Mantive o tempo de leitura e de comparação. Para encurtar, escolha menos ângulos ou regiões.")
         else:
             duracao.ajustar(plano, alvo, estado)
     from sincronia import sincronizar

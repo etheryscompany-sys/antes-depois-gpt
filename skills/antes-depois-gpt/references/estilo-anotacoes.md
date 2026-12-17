@@ -1,6 +1,6 @@
 # Estilo anotacoes
 
-O rosto congela, cada queixa ganha uma bolinha com o problema e a solução escritos, e o depois aparece em fusão. Cerca de 35 s com 3 ângulos, ou 15 a 20 s na versão curta.
+O rosto congela, cada queixa ganha uma bolinha com o problema e a solução escritos, e o depois aparece em fusão. Cerca de 35 s com 3 ângulos, ou 15 a 22 s na versão curta.
 
 ## O que precisa
 - **Áreas tratadas.** As anotações vão no primeiro ângulo (¾, depois frente, depois lado). **Até 5 regiões**, contando o Botox (pontinhos e a palavra na testa). De frente os textos usam os dois lados do rosto; dentro desse limite, nunca peça menos áreas nem outra foto por falta de espaço.
@@ -20,13 +20,15 @@ Se o antes for vídeo, a abertura toca ao vivo e congela onde as linhas começam
 ## Como é montado
 - 0–3 s: antes do primeiro ângulo com a frase de abertura: foto com aproximação lenta de 3%, ou o vídeo ao vivo terminando no quadro que congela.
 - 3 s: congela; as anotações entram uma por vez (texto ~1,25 s depois do início de cada uma, na primeira batida que cair entre 0,9 e 1,8 s).
-- Todas na tela por pelo menos 2,5 s, depois **somem de uma vez**; ~1 s de respiro.
+- Todas na tela por 3,5 s no modo completo ou 2,5 s no curto, depois **somem de uma vez**; ~1 s de respiro.
 - Fusões **lineares** antes→depois que encurtam: 1,07 s, 0,63 s, 0,5 s. A primeira cai na "volta forte" da música, se houver.
-- Cada foto fica parada ~3,5 s; corte seco entre ângulos.
-- Versão curta: congela em 2 s, até 3 anotações, até 2 ângulos.
+- Nos ângulos seguintes, mostre cada antes por 3,5 s. Cada depois fica por 4,5 s no modo completo; corte seco entre ângulos.
+- Versão curta: congela em 2 s, até 3 anotações, até 2 ângulos. Cada depois fica por 3 s.
 
 ### Anotação
 Ordem fixa: **bolinha → setinha pontilhada → texto**, que aparece de uma vez. A bolinha fica no centro da queixa (a olheira no mais fundo, o bigode chinês ao lado da aba do nariz, a mandíbula no ângulo) e a setinha desvia de olhos, nariz e boca. **Nada é desenhado no rosto:** este estilo só sinaliza os pontos. Ordem entre anotações: de cima para baixo, que dá o zigue-zague entre os lados.
 
 ### Textos
 `[Problema].. / vamos [verbo].` — ex.: "Rosto com queda.. / vamos levantar.", "Rosto sem contorno.. / vamos definir.", "Queixo sem projeção.. / vamos projetar."
+
+No modo completo, espere 0,85 s entre a entrada do texto e o início da próxima indicação. No curto, use 0,55 s.

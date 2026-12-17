@@ -1,6 +1,6 @@
 # Antes e Depois para ChatGPT
 
-Versão 33.3.0 da skill para montar vídeos verticais em nove estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 34.0.0 da skill para montar vídeos verticais em nove estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 
@@ -11,6 +11,22 @@ Abra uma conversa e envie esta mensagem.
 > Quero usar a skill Antes e Depois nesta conversa. Se tiver acesso à internet e à execução de código, use git clone --depth 1 https://github.com/etheryscompany-sys/antes-depois-gpt.git e leia skills/antes-depois-gpt/SKILL.md. Na pasta do repositório, execute python skills/antes-depois-gpt/scripts/ad.py iniciar. Se o modo completo estiver disponível, rode também o diagnóstico. Se puder instalar a skill, mostre a opção para eu confirmar. Caso contrário, use-a nesta conversa e me diga quais estilos consigo gerar. Se não conseguir acessar o GitHub, peça que eu anexe o ZIP da skill.
 
 Se o acesso ao GitHub estiver indisponível, baixe o ZIP acima e anexe-o à conversa. Peça para extrair o pacote em uma pasta temporária, ler o SKILL.md e verificar o ambiente. A importação permanente depende dos recursos da conta. O download por si só não instala a skill. A geração completa exige Python, FFmpeg, MediaPipe, OpenCV, NumPy e Pillow. O teste local não garante que esses recursos estejam disponíveis em uma conversa no celular.
+
+## Tempo de leitura na versão 34
+
+O vídeo reserva tempo para observar a última marcação e o resultado. A duração varia conforme as regiões, os ângulos e a música. A câmera fica parada durante os traçados. Se o tempo solicitado for insuficiente, o plano preserva a leitura e avisa quando for preciso reduzir o número de regiões ou ângulos.
+
+| Estilo | Tempo para observar |
+| --- | --- |
+| Contorno | 2,5 s com o conjunto e 5 s para o depois principal |
+| Cortina | 4,2 s para o depois e 4,5 s para a comparação frontal |
+| Foco | 2,9 s de câmera parada por área |
+| Anotações | 3,5 s com todos os textos e 4,5 s por resultado no modo completo |
+| Rápido | 1 s por região e 3,8 s na tela dividida |
+| Cartão | 1,35 s entre entradas e 4 s de comparação |
+| Mapa | Pelo menos 3,7 s por região e 4 s no quadro final |
+| Doses | 0,9 s entre grupos e 3,8 s desde a última entrada até o corte |
+| Ritmo | Cadência baseada na música, com pausa para ver o conjunto e o resultado |
 
 ## Uso
 

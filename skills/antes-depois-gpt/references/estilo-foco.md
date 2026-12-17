@@ -1,6 +1,6 @@
 # Estilo foco
 
-A objeção aparece entre aspas sobre o rosto desfocado, a imagem entra em foco com a resposta, e a câmera mostra o que foi feito em cada área até fundir no depois. Cerca de 20 s.
+A objeção aparece entre aspas sobre o rosto desfocado, a imagem entra em foco com a resposta, e a câmera mostra o que foi feito em cada área até fundir no depois. Cerca de 36 s com quatro áreas e dois ângulos.
 
 ## O que precisa
 - **Todas as regiões que ela fez**, sem limite: cada uma aparece separada, e o vídeo cresce junto. O Botox são pontinhos e a palavra na testa.
@@ -18,6 +18,6 @@ A objeção legível, cada linha sobre a área certa com o rótulo ao lado, a re
 ## Como é montado
 1. **Objeção (~3 s):** entre aspas, sobre o antes bem desfocado.
 2. **Foco (0,3 s):** a imagem fica nítida com uma aproximação rápida, e a resposta entra embaixo. Ela fica até o depois.
-3. **Uma área por vez, de cima para baixo:** a câmera chega e para, a linha pontilhada se desenha e o rótulo entra. Cada rótulo fica ~1 s.
-4. **Depois:** a câmera recua e funde no depois, no momento alto da música.
+3. **Uma área por vez, de cima para baixo:** a câmera chega e para, a linha pontilhada se desenha e o rótulo entra. A câmera fica parada por 2,9 s em cada área. O traço leva 0,8 s e o rótulo entra depois dele, ficando legível por cerca de 1,7 s após a entrada.
+4. **Depois:** a câmera recua e funde no depois, com cerca de 3,75 s para observar o primeiro resultado e 4 s no encerramento.
 5. **Outros ângulos:** um mergulho no escuro leva ao outro ângulo (antes, fusão, depois) e outro volta ao primeiro, terminando com o @.

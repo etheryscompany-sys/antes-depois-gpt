@@ -140,11 +140,11 @@ def montar_base(estado, a, cfg, corte_alvo=None):
     EMPURRA1, EMPURRA2 = 0.22, 0.35  # empurrões rápidos, com aceleração e freada (referência: 0,2 e 0,34 s)
     tira(0.0, corte, BEIRADA, BEIRADA, "linear")
     tira(corte, corte + EMPURRA1, BEIRADA, 1 - BEIRADA)
-    volta_ = forte(corte + EMPURRA1 + 2.2, corte + EMPURRA1 + 2.8, corte + EMPURRA1 + 2.4)
+    volta_ = forte(corte + EMPURRA1 + 4.0, corte + EMPURRA1 + 4.6, corte + EMPURRA1 + 4.2)
     tira(corte + EMPURRA1, volta_, 1 - BEIRADA, 1 - BEIRADA, "linear")
     # a comparação entra no empurrão: antes | depois com o rosto completo dos dois, até o fim
     desliza = volta_ + EMPURRA2
-    fim = desliza + 3.4
+    fim = desliza + 4.5
     div = {"tipo": "dividida", "angulo": A, "lados": lados}
     seg.append({"tipo": "empurra", "angulo": A, "ini": r2(volta_), "fim": r2(desliza), "camera": camera,
                 "x": round((1 - BEIRADA) * W, 1), "para": div})
@@ -204,7 +204,7 @@ def montar_sequencia(estado, a, cfg):
     for i, ang in enumerate(ordem):
         base = montar_base(dict(estado, ordem_angulos=[ang], musica=None), a, cfg)
         cam = base["segmentos"][0]["camera"]
-        offset = 6 * i
+        offset = 10 * i
         def tempo(t):
             return round(offset + t, 3)
         def incluir(inicio, fim, tipo, **detalhes):
@@ -224,17 +224,17 @@ def montar_sequencia(estado, a, cfg):
                     x0, _, x1, _ = limites_da_foto(info[est])
                     frente = 1 if pontos[1][0] > lados[est] else -1
                     lados[est] = round(float(np.clip(lados[est] + frente * 0.14 * meia, x0 + meia, x1 - meia)), 1)
-        incluir(0, 1.6, "tira", camera=cam, x=[0, 0], etapa="antes")
-        incluir(1.6, 1.9, "tira", camera=cam, x=[0, W])
-        incluir(1.9, 3.5, "tira", camera=cam, x=[W, W], etapa="depois")
-        incluir(3.5, 3.8, "empurra", camera=cam, x=W, para=dupla)
-        incluir(3.8, 6, "dividida", lados=dupla["lados"], etapa="comparação")
-        for j, (titulo, inicio, fim) in enumerate((("Antes", 0, 1.6), ("Depois", 1.9, 3.5))):
+        incluir(0, 2.6, "tira", camera=cam, x=[0, 0], etapa="antes")
+        incluir(2.6, 2.9, "tira", camera=cam, x=[0, W])
+        incluir(2.9, 6.1, "tira", camera=cam, x=[W, W], etapa="depois")
+        incluir(6.1, 6.4, "empurra", camera=cam, x=W, para=dupla)
+        incluir(6.4, 10, "dividida", lados=dupla["lados"], etapa="comparação")
+        for j, (titulo, inicio, fim) in enumerate((("Antes", 0, 2.6), ("Depois", 2.9, 6.1))):
             original = base["letreiros"][j]
             frase = original["linhas"] if (a.gancho if j == 0 else a.resposta) else [titulo]
             legenda(frase, inicio, fim, W/2, original["centro_topo"][1])
-            legenda([titulo], 3.8, 6, W*(0.25+0.5*j), H*0.675)
-    fim = len(ordem)*6
+            legenda([titulo], 6.4, 10, W*(0.25+0.5*j), H*0.675)
+    fim = len(ordem)*10
     return dict(base, angulos=ordem, segmentos=quadros, letreiros=textos,
-                eventos=dict(corte=1.6, volta=3.5, desliza=3.8, fim=fim, saida=fim),
+                eventos=dict(corte=2.6, volta=6.1, desliza=6.4, fim=fim, saida=fim),
                 musica_embutida=bool(estado.get("musica")) and estado["musica"].get("origem") != "app")

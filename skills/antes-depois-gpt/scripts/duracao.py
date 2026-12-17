@@ -36,7 +36,9 @@ def ajustar(plano, alvo, estado):
     novos = np.r_[0.0, np.cumsum(np.where(longa, tam * k, tam))]
     m = estado.get("musica")
     if m:
-        novos = na_batida(plano, m, np.array(nos), novos, tam)
+        propostos = na_batida(plano, m, np.array(nos), novos.copy(), tam)
+        if np.all(np.diff(propostos) >= tam - .001):
+            novos = propostos
     nos, novos = np.r_[nos, fim + 60], np.r_[novos, novos[-1] + 60]
     f = lambda t: round(float(np.interp(t, nos, novos)), 3)
 

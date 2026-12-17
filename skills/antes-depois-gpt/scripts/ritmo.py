@@ -22,9 +22,9 @@ PASSO = 1.04    # entre uma dose e outra (duas batidas de uma música comum)
 SEGURA = 1.25   # todas as doses na tela
 RESPIRO = 0.8   # o rosto limpo, antes do depois
 DEPOIS = 4.16   # o resultado
-FOTO = 4        # batidas de cada depois, quando há mais de um ângulo
+FOTO = 6        # batidas de cada depois, quando há mais de um ângulo
 ZOOM, ZOOM_MAX = 0.014, 1.08  # o resultado aproxima bem devagar, só para a frente: 1,4% por segundo (dono, 17/12)
-LER_MIN, DEPOIS_MIN = 0.35, 2.0  # o mínimo, quando a faixa é curta e o vídeo precisa caber nela
+LER_MIN, DEPOIS_MIN = 0.35, 3.2  # o mínimo, quando a faixa é curta e o vídeo precisa caber nela
 
 
 def no_quadro(t):
@@ -185,7 +185,7 @@ def entradas_musicais(mus, inicio, corte, somem, n, acento):
     """Prefira uma cadência regular de batidas ou meias batidas com ataques audíveis."""
     pulsos = [b-inicio for b in mus.batidas if inicio-.1 <= b <= inicio+corte+.1]
     grade = sorted(pulsos + [acento((x+y)/2, .04) for x,y in zip(pulsos,pulsos[1:])])
-    grade = [t for t in grade if .27 <= t <= somem-.28]
+    grade = [t for t in grade if .27 <= t <= somem-.55]
     alvo = min(.55, corte / (n+3.5))
     opcoes = []
     for passo in (1,2,3,4):
@@ -194,7 +194,7 @@ def entradas_musicais(mus, inicio, corte, somem, n, acento):
             if len(seq) != n:
                 break
             dist = np.diff(seq)
-            if len(dist) and min(dist)<.22:
+            if len(dist) and min(dist)<.28:
                 continue
             custo = abs((float(np.mean(dist)) if len(dist) else alvo)-alvo)
             custo += .25*abs(somem-.60-seq[-1])
@@ -210,7 +210,7 @@ def entradas_musicais(mus, inicio, corte, somem, n, acento):
     if not opcoes and len(grade)>=n:
         # Para pulsos rápidos, alterne os intervalos entre meias batidas.
         seq = [grade[round(k*(len(grade)-1)/max(1,n-1))] for k in range(n)]
-        if n==1 or min(np.diff(seq))>=.20:
+        if n==1 or min(np.diff(seq))>=.28:
             opcoes.append((1.,seq))
     if not opcoes:
         raise SystemExit("Há poucas batidas para ler os campos. Escolha um trecho mais longo ou menos áreas.")
@@ -225,7 +225,7 @@ def tempos_curto(m, n, virada, pedido):
         dur = mus.dur
     if dur < 3 + .29 * n:
         raise SystemExit("Envie uma faixa mais longa ou escolha menos regiões para dar tempo de ler.")
-    alvo = max(dur*.47, min(dur*.55, .32 + (n-1)*mus.pulso + 1.4)) if mus.pulso <= .51 else dur*.47
+    alvo = max(dur*.47, min(dur*.55, .45 + (n-1)*mus.pulso + 1.45)) if mus.pulso <= .51 else dur*.47
     inicio = 0.
     altos = [float(t) for t,_ in (m.get("pontos_altos") or [])
              if t>=alvo and mus.dur-t >= dur-alvo]
@@ -245,7 +245,7 @@ def tempos_curto(m, n, virada, pedido):
         if not candidatos:
             raise SystemExit("Não encontrei uma virada clara. Indique o segundo do corte ou outro trecho.")
         corte = max(candidatos, key=lambda t: .45 * (t in mus.compassos) + .35 * mus.forca(t) - abs(t - alvo), default=alvo)
-    if not .29 * n + .8 < corte < dur - 1.4:
+    if not .29 * n + .8 < corte < dur - 3.15:
         raise SystemExit("A virada precisa deixar tempo para as regiões e o resultado.")
     def acento(t, janela=.075):
         opcoes = [(abs(x - inicio - t) - .022 * f, x - inicio) for x,f in mus.toques
@@ -258,7 +258,7 @@ def tempos_curto(m, n, virada, pedido):
     if not mus.forca(somem+inicio):
         somem = mus.perto(somem+inicio, .32*mus.pulso)-inicio
     entram = entradas_musicais(mus, inicio, corte, somem, n, acento)
-    if not entram[-1] < somem - .19:
+    if not entram[-1] < somem - .5:
         raise SystemExit("Pouco tempo entre a última região e a virada.")
     def batida(fracao):
         t = corte + fracao * (dur - corte)
@@ -363,7 +363,7 @@ def montar(estado, a, cfg):
             respiro -= 1
         segura = max(1, min(segura, cabem - passo * (n - 1) - respiro))
         if passo > 1 and par != ((segura + respiro) % 2 == 0):  # uma dose a cada duas batidas: nas fortes
-            segura += 1 if passo * (n - 1) + segura + respiro < cabem else -1
+            segura += 1 if passo * (n - 1) + segura + respiro < cabem else (-1 if segura > 2 else 0)
         if passo * (n - 1) + segura + respiro <= cabem:
             conta = lambda x: corte + fase - x * pulso
             entram = [mus.fino(conta(respiro + segura + passo * (n - 1 - j)), 0.03) for j in range(n)]
@@ -376,9 +376,13 @@ def montar(estado, a, cfg):
         fim = min(fim, mus.dur)
         # os outros depois dividem o tempo por igual, em número par de batidas contadas do refrão (as fortes)
         batidas_foto = max(2, 2 * int(((fim - corte) / pulso + 0.3) / (1 + len(outros)) / 2))
-        while outros and (batidas_foto * len(outros) + 1.8) * pulso > fim - corte:
+        minimo_foto = max(2, math.ceil(2.35 / pulso))
+        while outros and (batidas_foto < minimo_foto or (batidas_foto * len(outros) + minimo_foto) * pulso > fim - corte):
             avisos.append(f"o depois de {outros.pop()} não coube no tempo da música")
+            batidas_foto = max(2, 2 * int(((fim - corte) / pulso + 0.3) / (1 + len(outros)) / 2))
         trocas = [corte] + [mus.fino(corte + fase + batidas_foto * pulso * (j + 1), 0.03) for j in range(len(outros))] + [fim]
+    if fim-corte < 3.1 or somem-entram[-1] < .49 or any(b-a < .26 for a,b in zip(entram,entram[1:])):
+        raise SystemExit("Não há tempo para ver as áreas e o resultado. Use um trecho maior ou menos áreas.")
     corte, somem, fim = (no_quadro(t) for t in (corte, somem, fim))
     entram, trocas = [no_quadro(t) for t in entram], [no_quadro(t) for t in trocas]
 

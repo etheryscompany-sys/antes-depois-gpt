@@ -1,6 +1,6 @@
 # Estilo cortina
 
-O antes e o depois ficam lado a lado numa tira, e a tela corre por cima dela: duas frases, um empurrão que revela o depois e a comparação com os dois rostos. Cerca de 12 s.
+O antes e o depois ficam lado a lado numa tira, e a tela corre por cima dela: duas frases, um empurrão que revela o depois e a comparação com os dois rostos. Cerca de 15,5 s.
 
 ## O que precisa
 - Um antes e um depois, de preferência **de frente**. **Não usa áreas: não pergunte.**
@@ -14,11 +14,11 @@ Opcionais: `--gancho "…"`, `--resposta "…"`, `--virada B`.
 
 ## Fidelidade ao Cortina original
 
-Use o comando padrão sem --todos-angulos, --gancho, --resposta ou --duracao para reproduzir o modelo sem música. As duas primeiras frases começam em 0,30 s e 6,20 s. A primeira transição dura 0,22 s. A tela dividida entra entre 8,82 s e 9,17 s e fica até o fim. Confira a margem das duas fotos na comparação. Não substitua as frases por rótulos curtos sem pedido.
+Use o comando padrão sem --todos-angulos, --gancho, --resposta ou --duracao para reproduzir o modelo sem música. As duas primeiras frases começam em 0,30 s e 6,20 s. A primeira transição dura 0,22 s. A tela dividida entra entre 10,62 s e 10,97 s e fica até o fim. Confira a margem das duas fotos na comparação. Não substitua as frases por rótulos curtos sem pedido.
 
 ## Dois ou três pares de fotos quando solicitado
 
-Use a variante com todos os ângulos para uma sequência de seis segundos por par. Ela mostra as fotos de frente, a ¾ e de lado, nessa ordem quando disponíveis. A legenda padrão é “Antes” e “Depois”. A assinatura é opcional. As transições dessa variante têm tempos fixos por ângulo, sem sincronização automática com a batida.
+Use a variante com todos os ângulos para uma sequência de dez segundos por par. Ela mostra as fotos de frente, a ¾ e de lado, nessa ordem quando disponíveis. A legenda padrão é “Antes” e “Depois”. A assinatura é opcional. As transições dessa variante têm tempos fixos por ângulo, sem sincronização automática com a batida.
 
 ```
 plano <caso> --estilo cortina --todos-angulos --final nenhum
@@ -35,5 +35,7 @@ As duas frases sem cobrir o queixo e a comparação, sem nenhum rosto cortado.
 
 ## Como é montado
 1. **Antes (~6 s):** parado, com uma beirada do depois aparecendo à direita e a primeira frase no peito.
-2. **Empurrão (0,2 s), no momento alto da música:** a tela corre para o depois e a segunda frase entra. Fica ~2,4 s.
-3. **Comparação (~3,4 s):** outro empurrão traz o antes e o depois lado a lado, com o rosto completo dos dois e o @ no fim. Se a foto não cobrir a tela, sobra uma borda preta pequena: está certo.
+2. **Empurrão (0,2 s), no momento alto da música:** a tela corre para o depois e a segunda frase entra. Fica ~4,2 s.
+3. **Comparação (~4,5 s):** outro empurrão traz o antes e o depois lado a lado, com o rosto completo dos dois e o @ no fim. Se a foto não cobrir a tela, sobra uma borda preta pequena: está certo.
+
+Na variante de vários ângulos, cada par tem 2,6 s de antes, 3,2 s de depois e 3,6 s de comparação, com duas passagens de 0,3 s.
