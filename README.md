@@ -1,6 +1,6 @@
 # Antes e Depois para ChatGPT
 
-Versão 34.0.0 da skill para montar vídeos verticais em nove estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 34.1.0 da skill para montar vídeos verticais em dez estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 
@@ -27,10 +27,11 @@ O vídeo reserva tempo para observar a última marcação e o resultado. A dura�
 | Mapa | Pelo menos 3,7 s por região e 4 s no quadro final |
 | Doses | 0,9 s entre grupos e 3,8 s desde a última entrada até o corte |
 | Ritmo | Cadência baseada na música, com pausa para ver o conjunto e o resultado |
+| Roleta | Trocas no som da roleta, parando no depois. Com uma faixa mais longa, o depois fica até 2,4 s |
 
 ## Uso
 
-Escolha Ritmo, Foco, Anotações, Cartão, Mapa, Rápido, Doses, Cortina ou Contorno. Envie as fotos autorizadas na conversa. Para Ritmo, inclua a música desejada. Os outros estilos ficam sem áudio por padrão. Confira as marcações antes de divulgar. Nunca publique fotos de pacientes em issues ou neste repositório.
+Escolha Roleta, Ritmo, Foco, Anotações, Cartão, Mapa, Rápido, Doses, Cortina ou Contorno. Envie as fotos autorizadas na conversa. Para Ritmo e Roleta, inclua a música desejada. Os outros estilos ficam sem áudio por padrão. Confira as marcações antes de divulgar. Nunca publique fotos de pacientes em issues ou neste repositório.
 
 ## Créditos
 
