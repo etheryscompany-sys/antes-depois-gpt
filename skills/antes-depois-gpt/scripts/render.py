@@ -319,14 +319,14 @@ CREME, TINTA = (251, 250, 202), (15, 13, 8)
 ESTREITA, JUNTA, ESPACO, CONTORNO = 0.83, -0.03, 0.72, 3.2  # a letra do estilo roleta, medida na referência
 
 
-def passos_contornada(linha, papel, escala=1.0):
+def passos_contornada(linha, papel, escala=1.0, espaco=ESPACO):
     """Onde começa cada letra da frase estreita do estilo roleta, e a largura dela antes de estreitar."""
     f, tam = fonte(papel, escala), FONTES[papel][1] * escala
     x, onde = 0.0, []
     for k, ch in enumerate(linha):
         onde.append(x)
         anda = f.getlength(linha[k:k + 2]) - f.getlength(linha[k + 1]) if k + 1 < len(linha) else f.getlength(ch)
-        x += anda * (ESPACO if ch == " " else 1) + JUNTA * tam
+        x += anda * (espaco if ch == " " else 1) + JUNTA * tam
     return onde, x - JUNTA * tam
 
 
@@ -358,6 +358,32 @@ def sprite_contornado(linhas, papel):
     b = np.maximum(b, c)
     rgb = c[..., None] * np.array(CREME, np.float32) / 255 + (b - c)[..., None] * np.array(TINTA, np.float32) / 255
     _SPRITES[chave] = (rgb, b, folga // SS)
+    return _SPRITES[chave]
+
+
+def largura_estreita(linha, papel):
+    return passos_contornada(linha, papel, espaco=1.0)[1] * ESTREITA
+
+
+def sprite_estreito(linhas, papel, nivel=0.0):
+    """Frase branca com a letra estreita e junta do estilo roleta, sem contorno (estilo suave), com a mesma sombra leve
+    dos outros textos. (rgb pré-multiplicado, alpha, folga)."""
+    chave = ("estreito", tuple(linhas), papel, nivel)
+    if chave in _SPRITES:
+        return _SPRITES[chave]
+    f, tam = fonte(papel, SS), FONTES[papel][1] * SS
+    passo, folga = tam * 0.92, 24 * SS
+    medidas = [passos_contornada(l, papel, SS, 1.0) for l in linhas]
+    w = int(max(m[1] for m in medidas)) + 2 * folga
+    h = int(passo * len(linhas)) + 2 * folga
+    dentro = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(dentro)
+    for i, (l, (onde, larg)) in enumerate(zip(linhas, medidas)):
+        for ch, x in zip(l, onde):
+            d.text(((w - larg) / 2 + x, folga + passo * i + tam * 0.70), ch, font=f, fill=255, anchor="ls")
+    c = np.asarray(dentro.resize((int(w * ESTREITA) // SS, h // SS), Image.LANCZOS), np.float32) / 255
+    s = sombra_das_letras(c, nivel)
+    _SPRITES[chave] = (c[..., None] + COR_SOMBRA * (s * (1 - c))[..., None], c + s * (1 - c), folga // SS)
     return _SPRITES[chave]
 
 
@@ -672,7 +698,7 @@ class Base:
         if s["tipo"] == "preto":
             return np.zeros((H, W, 3), np.uint8)
         if s["tipo"] == "mistura":  # fusão entre duas fotos quaisquer (ex.: procedimento -> depois)
-            a = self.parado(s["de"]["angulo"], s["de"]["estado"], cam)
+            a = self.parado(s["de"]["angulo"], s["de"]["estado"], s["de"].get("camera") or cam)  # suave: o antes não se mexe
             b = self.parado(s["para"]["angulo"], s["para"]["estado"], cam)
             return cv2.addWeighted(a, 1 - k, b, k, 0)
         if s["tipo"] == "clarao":  # clarão de luz de filme cruzando do depois para a tela dividida
@@ -894,6 +920,8 @@ def chave_rapido(plano, t):
             pisca = g.get("piscar")
             visivel = not (pisca and pisca[0] <= t < pisca[1])
             entra = round(min(1.0, (t - g["ini"]) / 0.07), 2)  # 2 quadros de entrada
+            if g.get("sai"):  # estilo suave: as linhas somem juntas, aos poucos
+                entra = min(entra, round(min(1.0, (g["fim"] - t) / g["sai"]), 2))
             out.append((i, f, visivel, entra))
     return tuple(out)
 
@@ -981,6 +1009,8 @@ def textos_fixos_frame(plano, t, frame, base):
             rgb, al, folga = sprite_caixa(linhas, papel)
         elif l.get("contornado"):
             rgb, al, folga = sprite_contornado(linhas, papel)
+        elif l.get("estreito"):
+            rgb, al, folga = sprite_estreito(linhas, papel, nivel(linhas, papel, cx, topo, *quando))
         elif l.get("realce"):  # doses: a sombra própria já foi posta
             rgb, al, folga = sprite(linhas, papel, l.get("forte", False))
         else:
@@ -1036,7 +1066,7 @@ def quadro_final(base, plano, t, claros, cache):
     if plano.get("estilo") == "mapa":
         i, r = regiao_ativa(plano, t)
         km = None if r is None else (i, round(t, 3))
-    elif plano.get("estilo") in ("rapido", "contorno", "foco"):
+    elif plano.get("estilo") in ("rapido", "contorno", "foco", "suave"):
         km = chave_rapido(plano, t)
     elif plano.get("estilo") == "doses":
         km = ("sombra", round(sombra_em(plano, t), 2))  # as doses vão com os textos fixos
@@ -1050,7 +1080,7 @@ def quadro_final(base, plano, t, claros, cache):
     frame = cache["base_v"].copy()
     if plano.get("estilo") == "mapa":
         aplicar_mapa(frame, plano, t, cache)
-    elif plano.get("estilo") in ("rapido", "contorno", "foco"):
+    elif plano.get("estilo") in ("rapido", "contorno", "foco", "suave"):
         camera = camera_em(sg, t) if plano["estilo"] == "contorno" and km else None
         aplicar_rapido(frame, plano, km, cache, camera)
     elif plano.get("estilo") == "doses":
@@ -1104,7 +1134,7 @@ def juntar(quadros):
 def previa(trab, estado, plano):
     """Imagem com as faixas do Instagram e os tempos, só para conferir antes de desenhar o vídeo."""
     base = Base(trab, estado)
-    if plano.get("estilo") in ("mapa", "rapido", "contorno", "cartao", "doses", "foco", "cortina", "ritmo", "roleta"):
+    if plano.get("estilo") in ("mapa", "rapido", "contorno", "cartao", "doses", "foco", "cortina", "ritmo", "roleta", "suave"):
         # mapa: uma prévia por região; rapido: uma por marcação (capa, cada área, setas, depois, tela dividida)
         if plano["estilo"] == "mapa":
             momentos = [(r["fim"] - 0.35, f"{i + 1}. {r['area']}  {r['chegada']:.1f}s") for i, r in enumerate(plano["regioes"])]
@@ -1120,6 +1150,10 @@ def previa(trab, estado, plano):
             e = plano["eventos"]
             momentos = [(e["doses"] + 0.02, "1ª dose"), (e["somem"] - 0.05, "doses: " + ", ".join(plano["areas"])),
                         (e["corte"] + 0.1, f"depois  {e['corte']:.2f}s"), (e.get("volta", e["fim"] - .15), "depois, mais perto")]
+        elif plano["estilo"] == "suave":
+            e = plano["eventos"]
+            momentos = [(e["somem"] - plano["marcas"][0]["sai"] - 0.05, "linhas: " + ", ".join(plano["areas"])),
+                        (e["corte"] - 0.05, f"dissolve  {e['corte']:.2f}s"), (e["fim"] - 0.05, "depois")]
         elif plano["estilo"] == "roleta":
             fim = plano["eventos"]["fim"]
             momentos = [(0.0, "antes"), (fim - 0.05, f"depois  {plano['eventos']['corte']:.2f}s"), (None, "os dois juntos")]
@@ -1206,7 +1240,7 @@ def plano_de_teste(plano, estado):
         segs = [sg for sg in plano["segmentos"] if sg["ini"] < plano["eventos"]["corte"] + 0.01][:2]
         return dict(plano, segmentos=segs, eventos=dict(plano["eventos"], fim=segs[-1]["fim"], saida=segs[-1]["fim"]),
                     final=None, musica_embutida=False)
-    if plano.get("estilo") in ("rapido", "cortina", "ritmo", "roleta"):
+    if plano.get("estilo") in ("rapido", "cortina", "ritmo", "roleta", "suave"):
         return dict(plano, musica_embutida=False)  # já é curto: o teste é o próprio vídeo, sem música
     if plano.get("estilo") == "mapa":
         from mapa import plano_teste
@@ -1353,7 +1387,7 @@ def video(trab, caso, estado, plano, teste=False, limite=0):
             cmd += ["-i", str(mp), "-filter_complex", emenda(plano["musica_trechos"], sai), "-map", "0:v", "-map", "[som]",
                     "-c:a", "aac", "-b:a", "192k"]
         else:
-            cmd += ([] if plano.get("estilo") in ("ritmo", "roleta") else ["-stream_loop", "-1"]) + ["-ss", f"{ini_m:.3f}", "-i", str(mp), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k",
+            cmd += ([] if plano.get("estilo") in ("ritmo", "roleta", "suave") else ["-stream_loop", "-1"]) + ["-ss", f"{ini_m:.3f}", "-i", str(mp), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k",
                     "-af", sai]
     cmd += ["-t", f"{n / FPS:.3f}", "-c:v", "copy", "-movflags", "+faststart", str(dest)]
     if subprocess.run(cmd).returncode != 0:

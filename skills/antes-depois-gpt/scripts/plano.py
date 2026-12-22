@@ -426,7 +426,7 @@ def linha_do_tempo(n_anot, angulos, estado, curta=False, teste=False):
 
 
 def salvar(plano, a, estado, trab):
-    if a.duracao and plano.get("estilo") not in ("ritmo", "roleta"):  # o tamanho que a pessoa pediu (esses dois já montam nele)
+    if a.duracao and plano.get("estilo") not in ("ritmo", "roleta", "suave"):  # o tamanho que a pessoa pediu (esses três já montam nele)
         import duracao
         alvo = duracao.segundos(a.duracao)
         if alvo < plano["eventos"]["fim"] - 0.01:
@@ -452,7 +452,7 @@ def main():
     ap.add_argument("--procedimento", action="store_true")
     ap.add_argument("--efeito", action="store_true")
     # estilo "mapa" (mapa de tratamento)
-    ap.add_argument("--estilo", choices=["anotacoes", "mapa", "rapido", "contorno", "cartao", "doses", "foco", "cortina", "ritmo", "roleta"], default=None)
+    ap.add_argument("--estilo", choices=["anotacoes", "mapa", "rapido", "contorno", "cartao", "doses", "foco", "cortina", "ritmo", "roleta", "suave"], default=None)
     ap.add_argument("--rotulos", default=None, help='cartao: "olheira=Olhar cansado|Olhar descansado; ..."; '
                                                    'foco: "terco_medio=Preenchemos|o malar; ..."')
     ap.add_argument("--chamada", default=None, help='cartao: chamada final (padrão "Agende sua avaliação")')
@@ -480,11 +480,11 @@ def main():
     if "angulos" not in estado:
         sys.exit("Rode o preparar.py antes.")
     a.estilo = a.estilo or cfg.get("estilo") or "anotacoes"
-    if a.estilo not in ("ritmo", "roleta") and not a.com_musica and estado.get("musica"):
+    if a.estilo not in ("ritmo", "roleta", "suave") and not a.com_musica and estado.get("musica"):
         # Guarde a análise para uma possível volta ao Ritmo ou ao Roleta, sem usá-la para planejar este estilo.
         estado = dict(estado, musica_reservada=estado["musica"])
         estado.pop("musica")
-    elif (a.estilo in ("ritmo", "roleta") or a.com_musica) and not estado.get("musica") and estado.get("musica_reservada"):
+    elif (a.estilo in ("ritmo", "roleta", "suave") or a.com_musica) and not estado.get("musica") and estado.get("musica_reservada"):
         estado["musica"] = estado.pop("musica_reservada")
     if a.estilo not in ("cortina", "roleta") and not a.areas.strip():
         sys.exit("Informe as áreas tratadas com --areas (ex.: --areas olheira,queixo).")
@@ -555,6 +555,25 @@ def main():
             print("  a faixa é mais curta que o vídeo: compassos dela repetem, emendados na batida")
         for l in plano["letreiros"]:
             print(f"  {l['ini']:5.2f}s  {l.get('area', 'frase')}: {' / '.join(l['linhas'])}")
+        for x in plano["avisos"]:
+            print("AVISO:", x)
+        return
+    if a.estilo == "suave":
+        from suave import montar as montar_suave
+        plano = montar_suave(estado, a, cfg)
+        salvar(plano, a, estado, trab)
+        estado.setdefault("etapas", {})["plano"] = "feito"
+        gravar_json(trab / "estado.json", estado)
+        e = plano["eventos"]
+        print(f"plano (suave): {len(plano['areas'])} áreas em {plano['angulos'][0]}, as linhas somem em {e['somem']:.2f} s, "
+              f"o depois aparece em {e['corte']:.2f} s, {e['fim']:.1f} s")
+        if plano["musica_inicio"]:
+            ini = plano["musica_inicio"]
+            print(f"  a música começa em {int(ini // 60)}:{ini % 60:04.1f}")
+        for g in plano["marcas"]:
+            print(f"  {g['ini']:5.2f}s  {g['area']}")
+        for l in plano["letreiros"]:
+            print(f"  {l['ini']:5.2f}s  frase: {' / '.join(l['linhas'])}")
         for x in plano["avisos"]:
             print("AVISO:", x)
         return

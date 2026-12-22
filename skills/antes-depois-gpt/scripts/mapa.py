@@ -88,6 +88,10 @@ def geometria_regiao(area, P, lado, fx, u, frontal=False, depois=False):
     B = np.array([0.0, 1.0])
     g = {"preenchimentos": [], "contornos": [], "vetores": [], "dose_ponto": None, "dose_dir": B}
     centro = alvo.queixa(area, P, lado, fx, u, frontal)  # a bolinha da dose fica no centro da queixa
+    if area in ("bigode_chines", "marionete"):
+        # estas duas se abrem para fora da boca. De frente, o lado_frente aponta para fora do rosto, e a curva saía virada
+        # para a boca (22/12): o sentido vem do próprio rosto, do canto da boca para o nariz
+        F = np.array([float(np.sign(P[1, 0] - p(L["mouth"])[0])) or fx, 0.0])
     if area == "olheira":
         for ld in (("R", "L") if frontal else (lado,)):  # de perfil, a olheira de trás invadiria o nariz
             cima = [p(i) for i in PALPEBRA[ld]]

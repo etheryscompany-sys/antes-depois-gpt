@@ -34,7 +34,7 @@ def olhos(P):
     return (P[33, :2] + P[133, :2]) / 2, (P[263, :2] + P[362, :2]) / 2
 
 
-def cameras(ang):
+def cameras(ang, rosto=ROSTO, altura=OLHOS):
     """(câmera do antes, câmera do depois): os olhos caem no mesmo ponto da tela, do mesmo tamanho, e as duas fotos
     cobrem a tela inteira. É o que faz a troca parecer o mesmo rosto mudando, e não duas fotos pulando."""
     PA = np.array(ang["pontos_antes"], float)
@@ -43,7 +43,7 @@ def cameras(ang):
     ma, md = (a1 + a2) / 2, (d1 + d2) / 2
     igual = float(np.clip(np.linalg.norm(a2 - a1) / (np.linalg.norm(d2 - d1) + 1e-9), 0.94, 1.06))
     la, ld = limites_da_foto(ang["antes"]), limites_da_foto(ang["depois"])
-    s = ROSTO * H / float(np.linalg.norm(PA[10, :2] - PA[152, :2]))
+    s = rosto * H / float(np.linalg.norm(PA[10, :2] - PA[152, :2]))
     nariz = float(PA[1, 0])
     for _ in range(40):
         faixa = [[], []]
@@ -54,7 +54,7 @@ def cameras(ang):
         if all(a <= b for a, b in lim):
             break
         s *= 1.02  # a foto ainda não cobre a tela: aproxima um pouco
-    quer = (W / 2 + (float(ma[0]) - nariz) * s * 0.5, OLHOS * H)  # entre os olhos e o nariz, no meio da tela
+    quer = (W / 2 + (float(ma[0]) - nariz) * s * 0.5, altura * H)  # entre os olhos e o nariz, no meio da tela
     tx, ty = (float(np.clip(q, a, b)) if a <= b else (a + b) / 2 for q, (a, b) in zip(quer, lim))
     cam = lambda m, z: [round(float(m[0] - (tx - W / 2) / z), 2), round(float(m[1] - (ty - H / 2) / z), 2), round(z, 4)]
     return cam(ma, s), cam(md, s * igual)

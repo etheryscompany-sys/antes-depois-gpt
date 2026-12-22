@@ -1,6 +1,6 @@
 # Antes e Depois para ChatGPT
 
-Versão 34.1.0 da skill para montar vídeos verticais em dez estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 35.0.0 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 
@@ -12,7 +12,7 @@ Abra uma conversa e envie esta mensagem.
 
 Se o acesso ao GitHub estiver indisponível, baixe o ZIP acima e anexe-o à conversa. Peça para extrair o pacote em uma pasta temporária, ler o SKILL.md e verificar o ambiente. A importação permanente depende dos recursos da conta. O download por si só não instala a skill. A geração completa exige Python, FFmpeg, MediaPipe, OpenCV, NumPy e Pillow. O teste local não garante que esses recursos estejam disponíveis em uma conversa no celular.
 
-## Tempo de leitura na versão 34
+## Tempo de leitura na versão 35
 
 O vídeo reserva tempo para observar a última marcação e o resultado. A duração varia conforme as regiões, os ângulos e a música. A câmera fica parada durante os traçados. Se o tempo solicitado for insuficiente, o plano preserva a leitura e avisa quando for preciso reduzir o número de regiões ou ângulos.
 
@@ -28,10 +28,11 @@ O vídeo reserva tempo para observar a última marcação e o resultado. A dura�
 | Doses | 0,9 s entre grupos e 3,8 s desde a última entrada até o corte |
 | Ritmo | Cadência baseada na música, com pausa para ver o conjunto e o resultado |
 | Roleta | Trocas no som da roleta, parando no depois. Com uma faixa mais longa, o depois fica até 2,4 s |
+| Suave | 0,8 s com todas as linhas e cerca de 3,6 s para o depois |
 
 ## Uso
 
-Escolha Roleta, Ritmo, Foco, Anotações, Cartão, Mapa, Rápido, Doses, Cortina ou Contorno. Envie as fotos autorizadas na conversa. Para Ritmo e Roleta, inclua a música desejada. Os outros estilos ficam sem áudio por padrão. Confira as marcações antes de divulgar. Nunca publique fotos de pacientes em issues ou neste repositório.
+Escolha Suave, Roleta, Ritmo, Foco, Anotações, Cartão, Mapa, Rápido, Doses, Cortina ou Contorno. Envie as fotos autorizadas na conversa. Para Ritmo e Roleta, inclua a música desejada. No Suave ela é opcional. Os outros estilos ficam sem áudio por padrão. Confira as marcações antes de divulgar. Nunca publique fotos de pacientes em issues ou neste repositório.
 
 ## Créditos
 
