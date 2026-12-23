@@ -1,16 +1,20 @@
 # Antes e Depois para ChatGPT
 
-Versão 35.0.0 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 35.0.1 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 
-## Teste no ChatGPT
+## Uso pelo celular
 
-Abra uma conversa e envie esta mensagem.
+1. Baixe o ZIP acima e mantenha o arquivo fechado.
+2. Em uma conversa do ChatGPT com execução de Python, toque em **+** e anexe o ZIP da pasta Downloads. No iPhone, use o app Arquivos.
+3. Envie a mensagem abaixo. Aguarde o diagnóstico antes de enviar fotos.
 
-> Quero usar a skill Antes e Depois nesta conversa. Se tiver acesso à internet e à execução de código, use git clone --depth 1 https://github.com/etheryscompany-sys/antes-depois-gpt.git e leia skills/antes-depois-gpt/SKILL.md. Na pasta do repositório, execute python skills/antes-depois-gpt/scripts/ad.py iniciar. Se o modo completo estiver disponível, rode também o diagnóstico. Se puder instalar a skill, mostre a opção para eu confirmar. Caso contrário, use-a nesta conversa e me diga quais estilos consigo gerar. Se não conseguir acessar o GitHub, peça que eu anexe o ZIP da skill.
+> Quero usar a skill Antes e Depois nesta conversa. Se o ZIP ainda não estiver anexado, peça que eu toque em +, escolha Arquivos e anexe antes-depois-gpt.zip da pasta Downloads. Aguarde o arquivo. Com o ZIP anexado, extraia em uma pasta temporária, leia antes-depois-gpt/SKILL.md e, dentro da pasta antes-depois-gpt, execute python scripts/ad.py iniciar. Se aparecer PRONTO, execute python scripts/ad.py diagnostico. Use o detector incluído quando necessário. Não tente baixar nada nem conectar ao GitHub. Antes de pedir as fotos, informe a versão e o modo realmente disponível.
 
-Se o acesso ao GitHub estiver indisponível, baixe o ZIP acima e anexe-o à conversa. Peça para extrair o pacote em uma pasta temporária, ler o SKILL.md e verificar o ambiente. A importação permanente depende dos recursos da conta. O download por si só não instala a skill. A geração completa exige Python, FFmpeg, MediaPipe, OpenCV, NumPy e Pillow. O teste local não garante que esses recursos estejam disponíveis em uma conversa no celular.
+A [análise de dados do ChatGPT](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt) não faz requisições externas pelo ambiente Python. Por isso, o arquivo chega como anexo. O uso pode valer só nesta conversa.
+
+A partir da versão 35.0.1, o ZIP inclui o detector MediaPipe para Linux x86-64 compatível com glibc 2.28 ou superior e execução nativa. Consulte [os componentes e as licenças](skills/antes-depois-gpt/offline/LEIA-ME.md). O modo completo ainda precisa de NumPy, OpenCV, Pillow e FFmpeg com H.264 no ambiente de execução. Se o detector não abrir, o script verifica o modo simples e informa o que ficou disponível. Nenhum programa precisa ser instalado no celular.
 
 ## Tempo de leitura na versão 35
 

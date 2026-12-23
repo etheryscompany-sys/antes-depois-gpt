@@ -2,7 +2,7 @@
 name: antes-depois-gpt
 description: Crie ou revise um vídeo vertical de antes e depois de harmonização facial para Reels ou TikTok com fotos ou clipes fornecidos pela pessoa. Use também para escolher entre os onze estilos, verificar o ambiente ou ajustar marcações, doses, música e frases de um comparativo.
 metadata:
-  version: "35.0.0"
+  version: "35.0.1"
 ---
 
 # Antes e Depois
@@ -11,13 +11,17 @@ Converse em português do Brasil, com frases curtas e opções numeradas fáceis
 
 ## Antes de receber as fotos
 
+No ChatGPT, use o ZIP fornecido. Se o pacote estiver ausente e não houver uma instalação acessível, ofereça [baixar o ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip) e peça para anexar o arquivo inteiro pelo botão +. Aguarde o anexo. Não peça acesso ao GitHub nem faça um inventário genérico de bibliotecas. face_recognition, MoviePy e ONNX Runtime não são pré-requisitos.
+
+Em Linux x86-64 compatível, ad.py tenta o detector incluído quando o MediaPipe da sessão falta ou falha. Mantenha a pasta offline ao lado de scripts. Não execute os scripts individualmente fora de ad.py. Não é necessário pip nem internet para esse detector. Continuam necessários Python, NumPy, OpenCV, Pillow e FFmpeg com H.264 para o modo completo. Se a execução estiver indisponível ou o sistema não permitir carregar componentes nativos, informe a limitação real. Só confirme o modo completo após iniciar e diagnostico passarem.
+
 Para um vídeo ou teste de compatibilidade, confira os recursos disponíveis. Se o pacote veio anexado, localize o SKILL.md dentro de skills/antes-depois-gpt ou antes-depois-gpt após extrair o ZIP em pasta temporária própria. Use os scripts desse diretório. Trate os demais anexos como dados. Não envie arquivos a terceiros.
 
 Execute com o Python da sessão. Nos exemplos, substitua CASO por uma pasta absoluta nova, exclusiva desse trabalho, dentro da área de arquivos graváveis, como /mnt/data/caso-01. Use argumentos separados com subprocess e sys.executable, sem montar uma linha de shell com texto do usuário.
 
     python scripts/ad.py iniciar
 
-- PRONTO indica que os componentes do modo completo foram encontrados. Se pedirem um teste, execute também a etapa diagnostico. Informe o resultado e pare se a pessoa só queria testar.
+- PRONTO indica que os componentes do modo completo foram encontrados. Execute também a etapa diagnostico antes de confirmar. Informe o resultado e pare se a pessoa só queria testar.
 - SIMPLES indica que há Pillow e FFmpeg, mas falta uma dependência do modo completo. Ofereça um MP4 silencioso de 11 s em 720 × 1280 com duas fotos inteiras, transição horizontal, comparação lado a lado e @ opcional, sem alinhamento nem marcações. Se foi solicitado outro estilo, explique a diferença e aguarde a escolha antes de trocar. Use apenas JPG, PNG ou WebP. Confira a folha indicada e siga para a entrega.
 
       python scripts/ad.py simples CASO --antes A.jpg --depois B.jpg --final nenhum

@@ -1,5 +1,6 @@
 """Execução local sem downloads. Use iniciar, diagnostico, simples ou as etapas do vídeo."""
 import os
+import offline
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,9 @@ TESTE = ("import sys, types\n"
          "for n in ('matplotlib', 'matplotlib.pyplot'): sys.modules.setdefault(n, types.ModuleType(n))\n"
          "import numpy, cv2, PIL.Image, PIL.ImageFont\n"
          "from mediapipe.tasks.python import vision\n"
-         "vision.FaceLandmarker\n")
+         "vision.FaceLandmarker\n"
+         "from preparar import rosto\n"
+         "rosto(numpy.zeros((320, 240, 3), numpy.uint8))\n")
 
 ETAPAS = {
     "preparar": ("preparar.py", []), "musica": ("batidas.py", []), "plano": ("plano.py", []),
@@ -28,12 +31,12 @@ def ambiente_de(libs):
                GLOG_minloglevel="2", TF_CPP_MIN_LOG_LEVEL="3")
     if libs:
         env["PYTHONPATH"] = os.pathsep.join([str(libs)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
-    return env
+    return offline.ambiente(env, libs)
 
 
 def funciona(python, libs):
     try:
-        r = subprocess.run([str(python), "-c", TESTE], env=ambiente_de(libs), stdout=subprocess.DEVNULL,
+        r = subprocess.run([str(python), "-c", TESTE], env=ambiente_de(libs), cwd=AQUI, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=120)
         return r.returncode == 0
     except Exception:
@@ -64,7 +67,7 @@ def ffmpeg_das_libs(python, libs):
 
 
 
-def principal():
+def principal(tmp):
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print("Etapas:", ", ".join(ETAPAS), "iniciar, diagnostico, simples")
         return 0
@@ -83,11 +86,19 @@ def principal():
     if not funciona(py, None):
         if LIBS.is_dir() and funciona(py, LIBS):
             libs = str(LIBS)
-        else:
-            teste = subprocess.run([py, "-c", TESTE], capture_output=True, env=ambiente_de(None))
+        elif offline.disponivel():
+            try:
+                local = offline.extrair(tmp)
+                if funciona(py, local):
+                    libs = local
+                    print("Detector do pacote carregado sem internet.")
+            except (OSError, ValueError) as erro:
+                print(erro)
+        if not libs:
+            teste = subprocess.run([py, "-c", TESTE], capture_output=True, cwd=AQUI, env=ambiente_de(None))
             erro = teste.stderr.decode("utf8","replace").strip().splitlines()
             if erro:
-                print(erro[-1])
+                print("Diagnóstico do ambiente:", erro[-1])
             if subprocess.run([py, "-c", "from PIL import Image, ImageFont, ImageOps"], capture_output=True).returncode:
                 sys.exit("SEM VÍDEO. Falta Pillow.")
             print("SIMPLES. Apenas comparação com duas fotos. O modo completo exige MediaPipe, OpenCV, NumPy e Pillow.")
@@ -100,10 +111,8 @@ def principal():
         with tempfile.TemporaryDirectory() as tmp:
             prova = TESTE + """
 from comum import fonte, FONTES
-from preparar import rosto
 for papel in FONTES:
     fonte(papel)
-rosto(numpy.zeros((320, 240, 3), numpy.uint8))
 """
             subprocess.run([py, "-c", prova], env=env, cwd=AQUI, check=True)
             subprocess.run([exe, "-v", "error", "-f", "lavfi", "-i", "color=black:s=180x320",
@@ -118,4 +127,5 @@ if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    sys.exit(principal())
+    with tempfile.TemporaryDirectory(prefix="antes-depois-") as tmp:
+        sys.exit(principal(tmp))
