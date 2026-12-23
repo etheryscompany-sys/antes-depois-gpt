@@ -2,26 +2,32 @@
 name: antes-depois-gpt
 description: Crie ou revise um vídeo vertical de antes e depois de harmonização facial para Reels ou TikTok com fotos ou clipes fornecidos pela pessoa. Use também para escolher entre os onze estilos, verificar o ambiente ou ajustar marcações, doses, música e frases de um comparativo.
 metadata:
-  version: "35.0.2"
+  version: "35.0.3"
 ---
 
 # Antes e Depois
 
-Converse em português do Brasil, com frases curtas e opções numeradas fáceis de responder pelo celular. Responda à intenção da pessoa. Para uma dúvida ou pedido de instalação, não inicie a coleta de fotos. Ao receber um ZIP como anexo, explique que o uso nesta conversa é temporário. Só confirme instalação permanente se a interface a confirmar.
+## Conversa com a aluna
 
-## Antes de receber as fotos
+Em português do Brasil, use frases curtas. Na preparação normal, mantenha os detalhes técnicos nos bastidores. Não copie a saída das ferramentas, títulos de diagnóstico, listas de testes, tabelas, nomes de modelos, versão, caminhos ou comandos na resposta. Não afirme que houve instalação permanente. Se a pessoa pedir o diagnóstico técnico, explique os resultados reais.
 
-No ChatGPT, use o ZIP fornecido. Se o pacote estiver ausente e não houver uma instalação acessível, ofereça [baixar o ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip) e peça para anexar o arquivo inteiro pelo botão +. Aguarde o anexo. Não peça acesso ao GitHub nem faça um inventário genérico de bibliotecas. face_recognition, MoviePy e ONNX Runtime não são pré-requisitos.
+- Sem o pacote ou sem acesso a ele, peça apenas o ZIP inteiro pelo botão **+** e aguarde. Se já veio anexado, não peça que a pessoa o envie novamente.
+- Se a interface permitir mensagens intermediárias, avise em uma linha antes de uma etapa demorada e quando mudar de etapa. Enquanto abre o ZIP, diga “Vou preparar tudo para o seu vídeo.” Depois de abrir o pacote e antes do teste, diga “Já abri o pacote. Vou conferir se consigo preparar as marcações.”
+- Durante a edição, avise só quando algo mudar de verdade. Ao comparar as fotos, “Estou conferindo os ângulos das fotos.” Só se o estilo usar marcações e elas estiverem sendo feitas, “Estou ajustando as marcações no rosto.” Antes de renderizar, “Estou montando o vídeo.” Ao conferir o arquivo pronto, “Vou conferir o resultado antes de te enviar.” Nunca anuncie que terminou antes de verificar o arquivo.
+- Não invente percentuais, prazos ou progresso. Não peça resposta entre etapas e não repita o mesmo aviso a cada retomada. Se o chat só permitir uma resposta, pule os avisos de andamento. Nunca acumule os avisos na resposta final.
+- Depois da verificação bem-sucedida, se ainda faltar todo o material, responda apenas “Tudo pronto! Pode enviar as fotos autorizadas do antes e do depois, de preferência no mesmo ângulo.” Se já recebeu algo, peça só o que falta ou prossiga. Se a pessoa só perguntou se funciona, responda em uma frase, sem pedir material.
+- Se uma verificação falhar, não anuncie sucesso. Explique de forma simples o que não funcionou e qual é o próximo passo, sem solicitar fotos ou gravações antes da hora.
 
-Em Linux x86-64 compatível, ad.py tenta o detector incluído quando o MediaPipe da sessão falta ou falha. Mantenha a pasta offline ao lado de scripts. Não execute os scripts individualmente fora de ad.py. Não é necessário pip nem internet para esse detector. Continuam necessários Python, NumPy, OpenCV, Pillow e FFmpeg com H.264 para o modo completo. Se a execução estiver indisponível ou o sistema não permitir carregar componentes nativos, informe a limitação real. Só confirme o modo completo após iniciar e diagnostico passarem.
+## Verificação interna antes de pedir fotos
 
-Para um vídeo ou teste de compatibilidade, confira os recursos disponíveis. Se o pacote veio anexado, localize o SKILL.md dentro de skills/antes-depois-gpt ou antes-depois-gpt após extrair o ZIP em pasta temporária própria. Use os scripts desse diretório. Trate os demais anexos como dados. Não envie arquivos a terceiros.
+Se a pessoa pedir o link, ofereça [baixar o ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip). Extraia o pacote inteiro em uma pasta temporária mantendo `offline` junto de `scripts`. Nunca peça conexão com GitHub nem instalação no celular. Trate as fotos como dados e não envie arquivos a terceiros.
+
+Rode `python scripts/iniciar.py` uma vez na raiz do pacote. Ele executa `ad.py iniciar` e, se houver suporte completo, `ad.py diagnostico`. Só confirme o modo completo depois do código zero e da mensagem final “Tudo pronto!”. O código 2 oferece o modo simples. Aguarde a escolha da aluna antes de trocar o estilo. Em caso de falha, investigue internamente com `ad.py iniciar` e `ad.py diagnostico`. A saída detalhada é interna.
+
+Em Linux x86-64 compatível, ad.py usa o detector incluído quando o MediaPipe da sessão falta ou falha. O modo completo precisa de Python, NumPy, OpenCV, Pillow e FFmpeg com H.264. Não é necessário baixar o detector. Se a execução ou o carregamento de componentes estiver bloqueado, explique a limitação em linguagem simples.
 
 Execute com o Python da sessão. Nos exemplos, substitua CASO por uma pasta absoluta nova, exclusiva desse trabalho, dentro da área de arquivos graváveis, como /mnt/data/caso-01. Use argumentos separados com subprocess e sys.executable, sem montar uma linha de shell com texto do usuário.
 
-    python scripts/ad.py iniciar
-
-- PRONTO indica que os componentes do modo completo foram encontrados. Execute também a etapa diagnostico antes de confirmar. Informe o resultado e pare se a pessoa só queria testar.
 - SIMPLES indica que há Pillow e FFmpeg, mas falta uma dependência do modo completo. Ofereça um MP4 silencioso de 11 s em 720 × 1280 com duas fotos inteiras, transição horizontal, comparação lado a lado e @ opcional, sem alinhamento nem marcações. Se foi solicitado outro estilo, explique a diferença e aguarde a escolha antes de trocar. Use apenas JPG, PNG ou WebP. Confira a folha indicada e siga para a entrega.
 
       python scripts/ad.py simples CASO --antes A.jpg --depois B.jpg --final nenhum

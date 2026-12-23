@@ -1,6 +1,6 @@
 # Antes e Depois para ChatGPT
 
-Versão 35.0.2 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 35.0.3 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 
@@ -8,9 +8,9 @@ Versão 35.0.2 da skill para montar vídeos verticais em onze estilos. Adaptaç�
 
 1. Baixe o ZIP acima e mantenha o arquivo fechado.
 2. Em uma conversa do ChatGPT com execução de Python, toque em **+** e anexe o ZIP da pasta Downloads. No iPhone, use o app Arquivos.
-3. Envie a mensagem abaixo. Aguarde o diagnóstico antes de enviar fotos.
+3. Envie a mensagem abaixo. Aguarde a confirmação antes de enviar fotos.
 
-> Quero usar a skill Antes e Depois nesta conversa. Se o ZIP ainda não estiver anexado, peça que eu toque em +, escolha Arquivos e anexe antes-depois-gpt.zip da pasta Downloads. Aguarde o arquivo. Com o ZIP anexado, extraia em uma pasta temporária, leia antes-depois-gpt/SKILL.md e, dentro da pasta antes-depois-gpt, execute python scripts/ad.py iniciar. Se aparecer PRONTO, execute python scripts/ad.py diagnostico. Use o detector incluído quando necessário. Não tente baixar nada nem conectar ao GitHub. Antes de pedir as fotos, informe a versão e o modo realmente disponível.
+> Quero usar a skill Antes e Depois. Se faltar o ZIP, peça o anexo. Extraia o ZIP, siga o SKILL.md e me avise conforme avançar, sem detalhes técnicos.
 
 A [análise de dados do ChatGPT](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt) não faz requisições externas pelo ambiente Python. Por isso, o arquivo chega como anexo. O uso pode valer só nesta conversa.
 
