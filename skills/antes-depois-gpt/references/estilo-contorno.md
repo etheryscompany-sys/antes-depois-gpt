@@ -8,12 +8,14 @@ Uma frase em caixa no alto, as áreas desenhadas em branco tracejado e o depois 
 
 ## Plano
 ```
-plano <caso> --estilo contorno --areas olheira,terco_medio,mandibula --final "@perfil"
+plano <caso> --estilo contorno --areas <regiões_confirmadas_separadas_por_vírgulas> --final <assinatura_ou_nenhum>
 ```
 Opcionais: `--gancho "…"` e `--resposta "…"` (o ✨ vira uma estrelinha desenhada).
 
 ## Conferir na prévia
-As linhas no lugar certo, a caixa sem cobrir as sobrancelhas e cada cena depois do corte. As linhas vão no primeiro ângulo (¾, frente, lado).
+Confira os pares preparados contra os anexos. Não reduza três ângulos a uma frente por conveniência. Confira se todas as regiões combinadas aparecem e se nenhuma extra foi incluída. Abra a folha produzida por previa. Inspecione o rosto limpo, o meio de cada traço, o conjunto pronto e todos os cortes. Verifique as linhas no lugar certo, a caixa sem cobrir as sobrancelhas e cada cena depois do corte. As linhas vão no primeiro ângulo (¾, frente, lado).
+
+Depois da inspeção, use video <caso> --revisado <nome_do_jpg_conferido>. Use o mesmo argumento em teste. O script verifica a correspondência da folha com os arquivos e o plano, a câmera e os tempos mínimos. A verificação automática não avalia a anatomia nem substitui a inspeção visual.
 
 ## Enquadramento e tempo
 

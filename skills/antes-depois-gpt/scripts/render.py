@@ -1131,6 +1131,62 @@ def juntar(quadros):
     return folha
 
 
+def momentos_contorno(plano):
+    """Um quadro limpo, cada desenho pela metade, conjunto completo e cortes."""
+    momentos = [(0.0, "antes sem traços")]
+    for m in plano["marcas"]:
+        meio = m["ini"] + m["crescer"] / 2
+        momentos.append((meio, f"{m['area']}  {meio:.2f}s"))
+    momentos.append((plano["eventos"]["corte"] - 1 / FPS, "conjunto completo"))
+    for sg in plano["segmentos"][1:]:
+        # Uma foto estática não precisa de duas cópias idênticas.
+        fases = (.01, .99) if sg["tipo"] == "video" or sg["camera"]["de"] != sg["camera"]["para"] else (.5,)
+        for k in fases:
+            t = sg["ini"] + (sg["fim"] - sg["ini"]) * k
+            momentos.append((t, f"{sg['angulo']} {sg['estado']} {t:.1f}s"))
+    return momentos
+
+
+def assinatura_contorno(trab, estado, plano, folha):
+    """Invalida a revisão se mudarem o plano, o material, o estado ou a folha."""
+    dados = [plano, {k: v for k, v in estado.items() if k != "etapas"}]
+    chave = hashlib.sha256(json.dumps(dados, sort_keys=True).encode())
+    arquivos = [folha]
+    for sg in plano["segmentos"]:
+        info = estado["angulos"][sg["angulo"]][sg["estado"]]
+        arquivos.append(trab.parent / info["arquivo"] if "recorte" in info else trab / info["quadro"])
+    for p in dict.fromkeys(arquivos):
+        with p.open("rb") as arq:
+            for bloco in iter(lambda: arq.read(1024 * 1024), b""):
+                chave.update(bloco)
+    return chave.hexdigest()
+
+
+def conferir_contorno(trab, estado, plano, revisado):
+    registro = ler_json(trab / "revisao-contorno.json")
+    nome = registro.get("folha")
+    if not nome or not (trab / nome).is_file() or registro.get("assinatura") != assinatura_contorno(trab, estado, plano, trab / nome):
+        sys.exit("REVISÃO PENDENTE. Execute previa novamente e inspecione a folha atual do Contorno.")
+    if revisado != nome:
+        sys.exit(f"REVISÃO PENDENTE. Abra {nome} e confira os traços, as áreas pedidas, os ângulos e o corte. "
+                 f"Só após conferir, repita com --revisado {nome}.")
+    marcas = plano["marcas"]
+    if not marcas or [m["area"] for m in marcas] != plano["areas"] or any(not m["itens"] for m in marcas):
+        sys.exit("Contorno incompleto. Confira as regiões e refaça o plano.")
+    segs = plano["segmentos"]
+    corte = plano["eventos"]["corte"]
+    if (marcas[0]["ini"] < .799 or any(m["crescer"] < .799 for m in marcas)
+            or any(b["ini"] - (a["ini"] + a["crescer"]) < .299 for a, b in zip(marcas, marcas[1:]))
+            or corte - (marcas[-1]["ini"] + marcas[-1]["crescer"]) < 2.499
+            or any(abs(m["fim"] - corte) > .001 for m in marcas)
+            or segs[1]["fim"] - corte < 4.999
+            or any(s["fim"] - s["ini"] < (2.499 if s["estado"] == "antes" else 2.999) for s in segs[2:])):
+        sys.exit("Contorno acelerado ou incompleto. Restaure os tempos do estilo e gere outra prévia.")
+    if (any(s["camera"]["de"] != s["camera"]["para"] for s in segs)
+            or any(a["camera"]["de"] != b["camera"]["de"] for a, b in zip(segs[::2], segs[1::2]))):
+        sys.exit("Contorno com câmera móvel ou recortes diferentes. Corrija os pares e gere outra prévia.")
+
+
 def previa(trab, estado, plano):
     """Imagem com as faixas do Instagram e os tempos, só para conferir antes de desenhar o vídeo."""
     base = Base(trab, estado)
@@ -1172,9 +1228,7 @@ def previa(trab, estado, plano):
             momentos += [((sg["ini"] + sg["fim"]) / 2, f"{sg['angulo']} {sg['estado']}  {sg['ini']:.1f}s")
                          for sg in plano["segmentos"] if sg["ini"] > e["corte"] + 2 and sg["fim"] - sg["ini"] > 0.6]
         elif plano["estilo"] == "contorno":
-            momentos = [(sg["ini"] + (sg["fim"] - sg["ini"]) * k,
-                         f"{sg['angulo']} {sg['estado']} {fase}")
-                        for sg in plano["segmentos"] for k, fase in ((.01, "início"), (.99, "fim"))]
+            momentos = momentos_contorno(plano)
         else:
             momentos = []
             for m in plano["marcas"]:
@@ -1416,6 +1470,7 @@ def main():
     g.add_argument("--previa", action="store_true")
     g.add_argument("--teste", action="store_true")
     g.add_argument("--partes", help=argparse.SUPPRESS)  # uso interno: um dos processos que desenham
+    ap.add_argument("--revisado", metavar="FOLHA", help="Nome da prévia do Contorno já conferida visualmente")
     ap.add_argument("--limite", type=float, default=float(os.environ.get("AD_LIMITE") or (45 if NUVEM else 0)),
                     help="segundos de desenho por vez (0 = até o fim)")
     a = ap.parse_args()
@@ -1428,8 +1483,16 @@ def main():
     if not plano:
         sys.exit("Rode o plano.py antes.")
     if a.previa:
-        print("prévia (só para você conferir; faixas vermelhas = botões do Instagram):", previa(trab, estado, plano))
+        folha = previa(trab, estado, plano)
+        print("prévia (só para você conferir; faixas vermelhas = botões do Instagram):", folha)
+        if plano.get("estilo") == "contorno":
+            gravar_json(trab / "revisao-contorno.json", {"folha": folha.name,
+                        "assinatura": assinatura_contorno(trab, estado, plano, folha)})
+            print("Abra a folha. Compare cada traço com o pedido e confira as margens, os ângulos e as frases.")
+            print("Somente se conferir, acrescente ao comando de vídeo ou teste: --revisado", folha.name)
         return
+    if plano.get("estilo") == "contorno":
+        conferir_contorno(trab, estado, plano, a.revisado)
     feito = video(trab, caso, estado, plano, teste=a.teste, limite=a.limite)
     if feito is None:
         return

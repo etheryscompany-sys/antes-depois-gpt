@@ -1,6 +1,6 @@
 # Antes e Depois para ChatGPT
 
-Versão 35.0.1 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
+Versão 35.0.2 da skill para montar vídeos verticais em onze estilos. Adaptação independente do [Antes e Depois para Claude](https://github.com/etheryscompany-sys/antes-depois).
 
 [Baixar a skill em ZIP](https://raw.githubusercontent.com/etheryscompany-sys/antes-depois-gpt/main/antes-depois-gpt.zip)
 
@@ -41,3 +41,7 @@ Escolha Suave, Roleta, Ritmo, Foco, Anotações, Cartão, Mapa, Rápido, Doses, 
 ## Créditos
 
 Quicksand, Open Sans e EB Garamond com licenças OFL em [assets](skills/antes-depois-gpt/assets). Detecção facial com MediaPipe Face Landmarker do Google. Esta versão adapta os scripts e recursos originais para uso com ChatGPT e Codex.
+
+## Revisão do Contorno
+
+A prévia mostra o rosto antes das linhas, cada traço em andamento, o conjunto completo e os pares de imagens. O ChatGPT deve conferir visualmente as regiões combinadas e indicar a prévia atual ao exportar. O programa verifica se ela corresponde ao plano e aos arquivos, além dos tempos mínimos e da câmera fixa. Essas verificações não certificam a localização anatômica. Confira o resultado antes de publicar.
